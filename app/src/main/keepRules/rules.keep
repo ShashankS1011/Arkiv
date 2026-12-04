@@ -1,0 +1,15 @@
+# Keep data models used with Gson serialization
+-keep class com.example.arkiv.data.model.** { *; }
+
+# Gson & Retrofit rules
+-keepattributes Signature
+-keepattributes *Annotation*
+-keepattributes EnclosingMethod, InnerClasses, RuntimeVisibleAnnotations, RuntimeVisibleParameterAnnotations
+
+-keepclassmembers class * {
+    @com.google.gson.annotations.SerializedName <fields>;
+}
+
+-dontwarn retrofit2.**
+-dontwarn okhttp3.**
+-dontwarn okio.**

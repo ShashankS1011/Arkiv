@@ -1,0 +1,56 @@
+<resources>
+    <string name="app_name">Arkiv</string>
+    <string name="app_subtitle">Internet Archive Explorer</string>
+
+    <!-- Tabs -->
+    <string name="tab_search">Search Archive</string>
+    <string name="tab_wayback">Wayback Machine</string>
+
+    <!-- Search Section -->
+    <string name="search_hint">Search books, movies, audio, software&#8230;</string>
+    <string name="search_status_prompt">Search millions of free books, movies, software, music, and websites from the Internet Archive.</string>
+    <string name="search_no_results">No results found matching your query.</string>
+    <string name="search_error_prefix">Search Error: %1$s</string>
+
+    <!-- Preset Searches -->
+    <string name="preset_nasa">NASA</string>
+    <string name="preset_old_radio">Old Time Radio</string>
+    <string name="preset_classic_films">Classic Films</string>
+    <string name="preset_msdos">MS-DOS Games</string>
+
+    <!-- Filter Chips -->
+    <string name="filter_all">All</string>
+    <string name="filter_texts">Texts</string>
+    <string name="filter_movies">Movies</string>
+    <string name="filter_audio">Audio</string>
+    <string name="filter_software">Software</string>
+
+    <!-- Wayback Machine -->
+    <string name="wayback_hint">Enter website URL (e.g. wikipedia.org)</string>
+    <string name="wayback_btn_check">Check Available Snapshots</string>
+    <string name="wayback_snapshot_available">Snapshot Available! (HTTP %1$s)</string>
+    <string name="wayback_snapshot_unavailable">No archived snapshot available for this URL.</string>
+    <string name="wayback_timestamp">Archived Date: %1$s</string>
+    <string name="wayback_btn_open">Open Web Snapshot</string>
+    <string name="wayback_error_prefix">Wayback Error: %1$s</string>
+
+    <!-- Item Details & Files -->
+    <string name="detail_btn_open_archive">Open on Archive.org</string>
+    <string name="detail_btn_share">Share Link</string>
+    <string name="detail_files_header">Available Files</string>
+    <string name="detail_no_description">No description provided for this item.</string>
+    <string name="file_download">Download File</string>
+    <string name="file_format_unknown">Original File</string>
+
+    <!-- Accessibility Descriptions -->
+    <string name="cd_thumbnail">Item Thumbnail</string>
+    <string name="cd_file_format">File Format</string>
+    <string name="cd_download">Download File</string>
+    <string name="cd_share">Share Item</string>
+
+    <!-- Toast Notifications -->
+    <string name="toast_enter_query">Please enter a search query</string>
+    <string name="toast_enter_url">Please enter a valid URL</string>
+    <string name="toast_unable_open_url">Unable to open link: %1$s</string>
+    <string name="toast_download_started">Download started: %1$s</string>
+</resources>

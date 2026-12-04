@@ -1,0 +1,95 @@
+package com.example.arkiv.ui
+
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
+import androidx.recyclerview.widget.RecyclerView
+import coil.load
+import com.example.arkiv.R
+import com.example.arkiv.data.model.ArchiveItemDoc
+import com.example.arkiv.databinding.ItemArchiveDocBinding
+import java.util.Locale
+
+class ArchiveAdapter(
+    private val onItemClick: (ArchiveItemDoc) -> Unit
+) : ListAdapter<ArchiveItemDoc, ArchiveAdapter.ArchiveViewHolder>(DiffCallback) {
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ArchiveViewHolder {
+        val binding = ItemArchiveDocBinding.inflate(
+            LayoutInflater.from(parent.context),
+            parent,
+            false
+        )
+        return ArchiveViewHolder(binding, onItemClick)
+    }
+
+    override fun onBindViewHolder(holder: ArchiveViewHolder, position: Int) {
+        holder.bind(getItem(position))
+    }
+
+    class ArchiveViewHolder(
+        private val binding: ItemArchiveDocBinding,
+        private val onItemClick: (ArchiveItemDoc) -> Unit
+    ) : RecyclerView.ViewHolder(binding.root) {
+
+        fun bind(doc: ArchiveItemDoc) {
+            binding.tvTitle.text = doc.title
+
+            val creatorText = doc.creator?.let { "By $it" }
+                ?: doc.year?.let { "Year: $it" }
+                ?: "ID: ${doc.identifier}"
+            binding.tvCreator.text = creatorText
+
+            if (!doc.mediatype.isNullOrBlank()) {
+                binding.chipMediatype.visibility = View.VISIBLE
+                binding.chipMediatype.text = doc.mediatype.lowercase(Locale.US)
+                val iconRes = getIconForMediatype(doc.mediatype)
+                binding.chipMediatype.setChipIconResource(iconRes)
+            } else {
+                binding.chipMediatype.visibility = View.GONE
+            }
+
+            if (doc.downloads > 0) {
+                binding.tvDownloads.visibility = View.VISIBLE
+                binding.tvDownloads.text = String.format(Locale.US, "%,d", doc.downloads)
+            } else {
+                binding.tvDownloads.visibility = View.GONE
+            }
+
+            val fallbackIcon = getIconForMediatype(doc.mediatype)
+
+            // Load Internet Archive thumbnail with Coil
+            binding.ivThumbnail.load(doc.thumbnailUrl) {
+                crossfade(true)
+                placeholder(fallbackIcon)
+                error(fallbackIcon)
+            }
+
+            binding.root.setOnClickListener {
+                onItemClick(doc)
+            }
+        }
+
+        private fun getIconForMediatype(mediatype: String?): Int {
+            return when (mediatype?.lowercase(Locale.US)) {
+                "texts" -> R.drawable.ic_book
+                "movies" -> R.drawable.ic_movie
+                "audio" -> R.drawable.ic_audio
+                "software" -> R.drawable.ic_software
+                else -> R.drawable.ic_archive_logo
+            }
+        }
+    }
+
+    private object DiffCallback : DiffUtil.ItemCallback<ArchiveItemDoc>() {
+        override fun areItemsTheSame(oldItem: ArchiveItemDoc, newItem: ArchiveItemDoc): Boolean {
+            return oldItem.identifier == newItem.identifier
+        }
+
+        override fun areContentsTheSame(oldItem: ArchiveItemDoc, newItem: ArchiveItemDoc): Boolean {
+            return oldItem == newItem
+        }
+    }
+}

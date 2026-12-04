@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand colors -->
+    <color name="primary">#2B5B84</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_container">#D2E5F5</color>
+    <color name="on_primary_container">#001D33</color>
+
+    <color name="secondary">#535F70</color>
+    <color name="on_secondary">#FFFFFF</color>
+
+    <color name="background_light">#F8F9FC</color>
+    <color name="surface_light">#FFFFFF</color>
+    <color name="on_surface_light">#1A1C1E</color>
+
+    <!-- Dark colors -->
+    <color name="primary_dark">#A0C9EF</color>
+    <color name="on_primary_dark">#003354</color>
+    <color name="primary_container_dark">#0F476C</color>
+    <color name="on_primary_container_dark">#D2E5F5</color>
+
+    <color name="background_dark">#111318</color>
+    <color name="surface_dark">#191C20</color>
+    <color name="on_surface_dark">#E2E2E6</color>
+
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>
