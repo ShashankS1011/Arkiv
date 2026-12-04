@@ -15,6 +15,7 @@ import java.util.Locale
 
 class ArchiveAdapter(
     private val onItemClick: (ArchiveItemDoc) -> Unit,
+    private val onItemLongClick: (ArchiveItemDoc) -> Unit,
     private val onFavoriteClick: (ArchiveItemDoc) -> Unit,
     private val isFavoriteCheck: (String) -> Boolean
 ) : ListAdapter<ArchiveItemDoc, ArchiveAdapter.ArchiveViewHolder>(DiffCallback) {
@@ -25,7 +26,7 @@ class ArchiveAdapter(
             parent,
             false
         )
-        return ArchiveViewHolder(binding, onItemClick, onFavoriteClick, isFavoriteCheck)
+        return ArchiveViewHolder(binding, onItemClick, onItemLongClick, onFavoriteClick, isFavoriteCheck)
     }
 
     override fun onBindViewHolder(holder: ArchiveViewHolder, position: Int) {
@@ -35,6 +36,7 @@ class ArchiveAdapter(
     class ArchiveViewHolder(
         private val binding: ItemArchiveDocBinding,
         private val onItemClick: (ArchiveItemDoc) -> Unit,
+        private val onItemLongClick: (ArchiveItemDoc) -> Unit,
         private val onFavoriteClick: (ArchiveItemDoc) -> Unit,
         private val isFavoriteCheck: (String) -> Boolean
     ) : RecyclerView.ViewHolder(binding.root) {
@@ -95,6 +97,11 @@ class ArchiveAdapter(
 
             binding.root.setOnClickListener {
                 onItemClick(doc)
+            }
+
+            binding.root.setOnLongClickListener {
+                onItemLongClick(doc)
+                true
             }
         }
 

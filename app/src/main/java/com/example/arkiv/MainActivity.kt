@@ -1,6 +1,8 @@
 package com.example.arkiv
 
 import android.app.DownloadManager
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.os.Bundle
 import android.os.Environment
@@ -19,6 +21,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -125,6 +128,9 @@ class MainActivity : AppCompatActivity() {
             onItemClick = { doc ->
                 showItemDetailDialog(doc)
             },
+            onItemLongClick = { doc ->
+                copyToClipboard("Archive Item Link", doc.archiveUrl)
+            },
             onFavoriteClick = { doc ->
                 val isFav = favoritesManager.toggleFavorite(doc)
                 val msg = if (isFav) getString(R.string.toast_added_favorites) else getString(R.string.toast_removed_favorites)
@@ -142,6 +148,8 @@ class MainActivity : AppCompatActivity() {
         binding.rvSearchResults.apply {
             this.layoutManager = layoutManager
             adapter = archiveAdapter
+            itemAnimator = DefaultItemAnimator()
+            setHasFixedSize(true)
             addOnScrollListener(object : RecyclerView.OnScrollListener() {
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                     super.onScrolled(recyclerView, dx, dy)
@@ -237,8 +245,11 @@ class MainActivity : AppCompatActivity() {
 
         // Wayback Check Listener
         binding.btnCheckWayback.setOnClickListener {
-            val url = binding.etWaybackUrl.text?.toString()?.trim()
+            var url = binding.etWaybackUrl.text?.toString()?.trim()
             if (!url.isNullOrBlank()) {
+                if (!url.startsWith("http://") && !url.startsWith("https://")) {
+                    url = "https://$url"
+                }
                 viewModel.checkWaybackUrl(url)
             } else {
                 Toast.makeText(this, getString(R.string.toast_enter_url), Toast.LENGTH_SHORT).show()
@@ -360,16 +371,22 @@ class MainActivity : AppCompatActivity() {
 
                 val snapshot = state.waybackResponse.archivedSnapshots?.closest
                 if (snapshot != null && snapshot.available && !snapshot.url.isNullOrBlank()) {
+                    val snapshotUrl = snapshot.url
                     binding.tvWaybackStatus.text = getString(R.string.wayback_snapshot_available, snapshot.status ?: "200")
                     binding.tvWaybackTimestamp.text = getString(R.string.wayback_timestamp, snapshot.timestamp ?: "Unknown")
                     binding.btnOpenWaybackUrl.setOnClickListener {
-                        openInBrowser(snapshot.url)
+                        openInBrowser(snapshotUrl)
+                    }
+                    binding.btnShareWaybackUrl.setOnClickListener {
+                        shareUrl("Wayback Machine Snapshot", snapshotUrl)
                     }
                     binding.btnOpenWaybackUrl.isEnabled = true
+                    binding.btnShareWaybackUrl.isEnabled = true
                 } else {
                     binding.tvWaybackStatus.text = getString(R.string.wayback_snapshot_unavailable)
                     binding.tvWaybackTimestamp.text = ""
                     binding.btnOpenWaybackUrl.isEnabled = false
+                    binding.btnShareWaybackUrl.isEnabled = false
                 }
             }
             is WaybackUiState.Error -> {
@@ -378,6 +395,7 @@ class MainActivity : AppCompatActivity() {
                 binding.tvWaybackStatus.text = getString(R.string.wayback_error_prefix, state.message)
                 binding.tvWaybackTimestamp.text = ""
                 binding.btnOpenWaybackUrl.isEnabled = false
+                binding.btnShareWaybackUrl.isEnabled = false
             }
         }
     }
@@ -402,6 +420,10 @@ class MainActivity : AppCompatActivity() {
             onDownloadClick = { file ->
                 val downloadUrl = file.getDownloadUrl(doc.identifier)
                 downloadFileWithManager(file.name, downloadUrl)
+            },
+            onFileLongClick = { file ->
+                val downloadUrl = file.getDownloadUrl(doc.identifier)
+                copyToClipboard("Direct File Download Link", downloadUrl)
             },
             onStreamAudioClick = { file ->
                 val streamUrl = file.getDownloadUrl(doc.identifier)
@@ -485,6 +507,13 @@ class MainActivity : AppCompatActivity() {
         }
 
         dialog.show()
+    }
+
+    private fun copyToClipboard(label: String, text: String) {
+        val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+        val clip = ClipData.newPlainText(label, text)
+        clipboard.setPrimaryClip(clip)
+        Toast.makeText(this, getString(R.string.toast_copied_clipboard), Toast.LENGTH_SHORT).show()
     }
 
     private fun toggleThemeMode() {

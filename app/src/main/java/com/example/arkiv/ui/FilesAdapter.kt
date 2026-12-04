@@ -13,6 +13,7 @@ import java.util.Locale
 
 class FilesAdapter(
     private val onDownloadClick: (FileMetadata) -> Unit,
+    private val onFileLongClick: (FileMetadata) -> Unit,
     private val onStreamAudioClick: (FileMetadata) -> Unit
 ) : ListAdapter<FileMetadata, FilesAdapter.FileViewHolder>(DiffCallback) {
 
@@ -22,7 +23,7 @@ class FilesAdapter(
             parent,
             false
         )
-        return FileViewHolder(binding, onDownloadClick, onStreamAudioClick)
+        return FileViewHolder(binding, onDownloadClick, onFileLongClick, onStreamAudioClick)
     }
 
     override fun onBindViewHolder(holder: FileViewHolder, position: Int) {
@@ -32,6 +33,7 @@ class FilesAdapter(
     class FileViewHolder(
         private val binding: ItemFileBinding,
         private val onDownloadClick: (FileMetadata) -> Unit,
+        private val onFileLongClick: (FileMetadata) -> Unit,
         private val onStreamAudioClick: (FileMetadata) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
 
@@ -64,6 +66,10 @@ class FilesAdapter(
             }
             binding.root.setOnClickListener {
                 onDownloadClick(file)
+            }
+            binding.root.setOnLongClickListener {
+                onFileLongClick(file)
+                true
             }
         }
 

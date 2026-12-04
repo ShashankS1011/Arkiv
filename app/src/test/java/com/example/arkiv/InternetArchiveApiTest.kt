@@ -3,9 +3,11 @@ package com.example.arkiv
 import com.example.arkiv.data.model.ArchiveItemDoc
 import com.example.arkiv.data.model.FileMetadata
 import com.example.arkiv.data.model.SearchResponse
+import com.example.arkiv.data.model.WaybackResponse
 import com.google.gson.Gson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class InternetArchiveApiTest {
@@ -67,6 +69,34 @@ class InternetArchiveApiTest {
         assertEquals("single-creator-doc", doc.identifier)
         assertEquals("Single Creator Document", doc.title)
         assertEquals("NASA History Division", doc.creator)
+    }
+
+    @Test
+    fun testWaybackResponseParsing() {
+        val json = """
+            {
+              "url": "http://example.com",
+              "archived_snapshots": {
+                "closest": {
+                  "status": "200",
+                  "available": true,
+                  "url": "http://web.archive.org/web/20060101000000/http://example.com",
+                  "timestamp": "20060101000000"
+                }
+              }
+            }
+        """.trimIndent()
+
+        val wayback = gson.fromJson(json, WaybackResponse::class.java)
+
+        assertNotNull(wayback)
+        assertEquals("http://example.com", wayback.url)
+
+        val closest = wayback.archivedSnapshots?.closest
+        assertNotNull(closest)
+        assertEquals("200", closest?.status)
+        assertTrue(closest?.available == true)
+        assertEquals("20060101000000", closest?.timestamp)
     }
 
     @Test
