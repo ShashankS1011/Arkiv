@@ -10,6 +10,19 @@
     @com.google.gson.annotations.SerializedName <fields>;
 }
 
+# Coil Image Loader rules
+-dontwarn coil.**
+
+# Retrofit, OkHttp & Okio rules
 -dontwarn retrofit2.**
 -dontwarn okhttp3.**
 -dontwarn okio.**
+
+# ViewBinding rules
+-keepclassmembers class * implements androidx.viewbinding.ViewBinding {
+    public static *** bind(android.view.View);
+    public static *** inflate(...);
+}
+
+# Material Components rules
+-dontwarn com.google.android.material.**

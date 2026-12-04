@@ -6,6 +6,8 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.os.Bundle
 import android.os.Environment
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -15,6 +17,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import com.example.arkiv.BuildConfig
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -28,6 +31,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.arkiv.data.local.FavoritesManager
 import com.example.arkiv.data.local.SearchHistoryManager
 import com.example.arkiv.data.model.ArchiveItemDoc
+import com.example.arkiv.data.model.FileMetadata
 import com.example.arkiv.databinding.ActivityMainBinding
 import com.example.arkiv.databinding.DialogAboutBinding
 import com.example.arkiv.databinding.DialogItemDetailBinding
@@ -405,15 +409,34 @@ class MainActivity : AppCompatActivity() {
         val dialogBinding = DialogItemDetailBinding.inflate(layoutInflater)
         dialog.setContentView(dialogBinding.root)
 
+        var allFiles = emptyList<FileMetadata>()
+
         dialogBinding.tvDetailTitle.text = doc.title
         dialogBinding.tvDetailCreator.text = doc.creator?.let { "Creator: $it" } ?: "ID: ${doc.identifier}"
         dialogBinding.tvDetailDescription.text = doc.description ?: getString(R.string.detail_no_description)
+
+        if (!doc.description.isNullOrBlank()) {
+            dialogBinding.btnToggleDescription.visibility = View.VISIBLE
+            dialogBinding.btnToggleDescription.setOnClickListener {
+                if (dialogBinding.tvDetailDescription.maxLines == 3) {
+                    dialogBinding.tvDetailDescription.maxLines = Int.MAX_VALUE
+                    dialogBinding.btnToggleDescription.text = getString(R.string.action_read_less)
+                } else {
+                    dialogBinding.tvDetailDescription.maxLines = 3
+                    dialogBinding.btnToggleDescription.text = getString(R.string.action_read_more)
+                }
+            }
+        }
 
         dialogBinding.btnOpenArchive.setOnClickListener {
             openInBrowser(doc.archiveUrl)
         }
         dialogBinding.btnShareArchive.setOnClickListener {
             shareUrl(doc.title, doc.archiveUrl)
+        }
+        dialogBinding.btnCopyIdentifier.setOnClickListener {
+            copyToClipboard("Archive Identifier", doc.identifier)
+            Toast.makeText(this, getString(R.string.toast_id_copied), Toast.LENGTH_SHORT).show()
         }
 
         val filesAdapter = FilesAdapter(
@@ -437,6 +460,23 @@ class MainActivity : AppCompatActivity() {
             adapter = filesAdapter
         }
 
+        dialogBinding.etFileFilter.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                val query = s?.toString()?.trim()?.lowercase(Locale.US) ?: ""
+                if (query.isEmpty()) {
+                    filesAdapter.submitList(allFiles)
+                } else {
+                    val filtered = allFiles.filter {
+                        (it.title ?: it.name).lowercase(Locale.US).contains(query) ||
+                        (it.format ?: "").lowercase(Locale.US).contains(query)
+                    }
+                    filesAdapter.submitList(filtered)
+                }
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
+
         // Fetch detailed metadata and files for this item
         viewModel.loadItemDetail(doc.identifier)
 
@@ -452,6 +492,7 @@ class MainActivity : AppCompatActivity() {
 
                             val metadata = state.metadataResponse.metadata
                             val views = state.viewsResponse
+                            allFiles = state.metadataResponse.files
 
                             val statsText = buildString {
                                 if (views != null && views.views > 0) {
@@ -459,18 +500,32 @@ class MainActivity : AppCompatActivity() {
                                 } else if (doc.downloads > 0) {
                                     append(String.format(Locale.US, "Downloads: %,d", doc.downloads))
                                 }
-                                if (state.metadataResponse.files.isNotEmpty()) {
+                                if (allFiles.isNotEmpty()) {
                                     if (isNotEmpty()) append(" | ")
-                                    append("Files: ${state.metadataResponse.files.size}")
+                                    append("Files: ${allFiles.size}")
                                 }
                             }
                             dialogBinding.tvDetailStats.text = statsText
+
+                            val totalBytes = allFiles.sumOf { it.size?.toLongOrNull() ?: 0L }
+                            if (totalBytes > 0) {
+                                val formatted = when {
+                                    totalBytes >= 1_073_741_824 -> String.format(Locale.US, "%.2f GB", totalBytes / 1_073_741_824.0)
+                                    totalBytes >= 1_048_576 -> String.format(Locale.US, "%.2f MB", totalBytes / 1_048_576.0)
+                                    totalBytes >= 1024 -> String.format(Locale.US, "%.2f KB", totalBytes / 1024.0)
+                                    else -> "$totalBytes B"
+                                }
+                                dialogBinding.tvTotalFileSize.text = getString(R.string.total_file_size, formatted)
+                                dialogBinding.tvTotalFileSize.visibility = View.VISIBLE
+                            } else {
+                                dialogBinding.tvTotalFileSize.visibility = View.GONE
+                            }
 
                             if (metadata?.description != null) {
                                 dialogBinding.tvDetailDescription.text = metadata.description
                             }
 
-                            filesAdapter.submitList(state.metadataResponse.files)
+                            filesAdapter.submitList(allFiles)
                         }
                         is ItemDetailUiState.Error -> {
                             dialogBinding.pbFilesLoading.visibility = View.GONE
@@ -498,7 +553,7 @@ class MainActivity : AppCompatActivity() {
             .setPositiveButton("Close") { d, _ -> d.dismiss() }
             .create()
 
-        aboutBinding.tvAboutVersion.text = "Version 1.2.0 (Build 2)"
+        aboutBinding.tvAboutVersion.text = "Version ${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})"
         aboutBinding.btnOpenGithub.setOnClickListener {
             openInBrowser("https://github.com/ShashankS1011/Arkiv")
         }

@@ -14,6 +14,7 @@
     <string name="search_error_prefix">Search Error: %1$s</string>
     <string name="search_results_count">Found %,d items</string>
     <string name="search_no_favorites">No favorite items saved yet. Tap the heart icon on any item to save it here!</string>
+    <string name="btn_retry">Retry Request</string>
 
     <!-- Preset Searches -->
     <string name="preset_nasa">NASA</string>
@@ -50,6 +51,10 @@
     <string name="file_download">Download File</string>
     <string name="file_stream">Play Audio Stream</string>
     <string name="file_format_unknown">Original File</string>
+    <string name="action_read_more">Read More ▼</string>
+    <string name="action_read_less">Read Less ▲</string>
+    <string name="hint_filter_files">Filter files (e.g. pdf, mp3, zip)&#8230;</string>
+    <string name="total_file_size">Total Size: %1$s</string>
 
     <!-- About Me & App Info -->
     <string name="about_dev_header">About the Developer</string>
@@ -73,6 +78,7 @@
     <string name="cd_share">Share Item</string>
     <string name="cd_favorite">Toggle Favorite</string>
     <string name="cd_play">Play Audio Stream</string>
+    <string name="cd_copy_id">Copy Archive Identifier</string>
 
     <!-- Toast Notifications & Warnings -->
     <string name="toast_enter_query">Please enter a search query</string>
@@ -82,5 +88,6 @@
     <string name="toast_added_favorites">Added to Favorites</string>
     <string name="toast_removed_favorites">Removed from Favorites</string>
     <string name="toast_copied_clipboard">Copied link to clipboard!</string>
+    <string name="toast_id_copied">Archive identifier copied to clipboard!</string>
     <string name="offline_warning">No Internet Connection. Showing offline / cached data.</string>
 </resources>
