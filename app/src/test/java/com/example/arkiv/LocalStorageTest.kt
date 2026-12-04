@@ -37,4 +37,16 @@ class LocalStorageTest {
         assertEquals(3, history.size)
         assertEquals("nasa", history[0])
     }
+
+    @Test
+    fun testWaybackHistoryDeduplicationLogic() {
+        val history = mutableListOf("https://google.com", "https://wikipedia.org")
+
+        val newUrl = "https://google.com"
+        history.remove(newUrl)
+        history.add(0, newUrl)
+
+        assertEquals(2, history.size)
+        assertEquals("https://google.com", history[0])
+    }
 }

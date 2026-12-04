@@ -105,6 +105,9 @@ class InternetArchiveApiTest {
         val formattedTimestamp = DateUtils.formatWaybackTimestamp("20060101120000")
         assertEquals("Jan 1, 2006 at 12:00 UTC", formattedTimestamp)
 
+        assertEquals("July 16, 1969", DateUtils.formatItemDate("1969-07-16"))
+        assertEquals("1969", DateUtils.formatItemDate("1969"))
+
         assertEquals("1.2M", DateUtils.formatCompactNumber(1_200_000L))
         assertEquals("450.0K", DateUtils.formatCompactNumber(450_000L))
     }

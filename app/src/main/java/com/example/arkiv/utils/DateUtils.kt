@@ -32,6 +32,29 @@ object DateUtils {
         }
     }
 
+    fun formatItemDate(rawDate: String?): String? {
+        if (rawDate.isNullOrBlank()) return null
+        return try {
+            val utcTz = TimeZone.getTimeZone("UTC")
+            if (rawDate.length == 4) return rawDate // e.g. "1969"
+            if (rawDate.contains("T")) {
+                val isoFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply { timeZone = utcTz }
+                val outFormat = SimpleDateFormat("MMMM d, yyyy", Locale.US).apply { timeZone = utcTz }
+                val parsed = isoFormat.parse(rawDate)
+                if (parsed != null) return outFormat.format(parsed)
+            }
+            if (rawDate.length >= 10 && rawDate.contains("-")) {
+                val dashFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = utcTz }
+                val outFormat = SimpleDateFormat("MMMM d, yyyy", Locale.US).apply { timeZone = utcTz }
+                val parsed = dashFormat.parse(rawDate.substring(0, 10))
+                if (parsed != null) return outFormat.format(parsed)
+            }
+            rawDate
+        } catch (_: Exception) {
+            rawDate
+        }
+    }
+
     fun formatCompactNumber(number: Long): String {
         return when {
             number >= 1_000_000_000 -> String.format(Locale.US, "%.1fB", number / 1_000_000_000.0)

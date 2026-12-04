@@ -11,6 +11,7 @@ import coil.load
 import com.example.arkiv.R
 import com.example.arkiv.data.model.ArchiveItemDoc
 import com.example.arkiv.databinding.ItemArchiveDocBinding
+import com.example.arkiv.utils.DateUtils
 import java.util.Locale
 
 class ArchiveAdapter(
@@ -44,9 +45,17 @@ class ArchiveAdapter(
         fun bind(doc: ArchiveItemDoc) {
             binding.tvTitle.text = doc.title
 
-            val creatorText = doc.creator?.let { "By $it" }
-                ?: doc.year?.let { "Year: $it" }
-                ?: "ID: ${doc.identifier}"
+            val formattedDate = DateUtils.formatItemDate(doc.date ?: doc.year)
+            val creatorText = buildString {
+                if (!doc.creator.isNullOrBlank()) {
+                    append("By ${doc.creator}")
+                    if (formattedDate != null) append(" • $formattedDate")
+                } else if (formattedDate != null) {
+                    append("Date: $formattedDate")
+                } else {
+                    append("ID: ${doc.identifier}")
+                }
+            }
             binding.tvCreator.text = creatorText
 
             if (!doc.mediatype.isNullOrBlank()) {
