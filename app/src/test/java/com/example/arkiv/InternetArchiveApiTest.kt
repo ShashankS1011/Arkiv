@@ -4,6 +4,7 @@ import com.example.arkiv.data.model.ArchiveItemDoc
 import com.example.arkiv.data.model.FileMetadata
 import com.example.arkiv.data.model.SearchResponse
 import com.example.arkiv.data.model.WaybackResponse
+import com.example.arkiv.utils.DateUtils
 import com.google.gson.Gson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -97,6 +98,15 @@ class InternetArchiveApiTest {
         assertEquals("200", closest?.status)
         assertTrue(closest?.available == true)
         assertEquals("20060101000000", closest?.timestamp)
+    }
+
+    @Test
+    fun testDateUtilsFormatting() {
+        val formattedTimestamp = DateUtils.formatWaybackTimestamp("20060101120000")
+        assertEquals("Jan 1, 2006 at 12:00 UTC", formattedTimestamp)
+
+        assertEquals("1.2M", DateUtils.formatCompactNumber(1_200_000L))
+        assertEquals("450.0K", DateUtils.formatCompactNumber(450_000L))
     }
 
     @Test

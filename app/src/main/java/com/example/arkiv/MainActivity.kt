@@ -16,8 +16,7 @@ import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
-import com.example.arkiv.BuildConfig
+import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -30,6 +29,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.arkiv.data.local.FavoritesManager
 import com.example.arkiv.data.local.SearchHistoryManager
+import com.example.arkiv.data.local.ThemeManager
+import com.example.arkiv.data.local.WaybackHistoryManager
 import com.example.arkiv.data.model.ArchiveItemDoc
 import com.example.arkiv.data.model.FileMetadata
 import com.example.arkiv.databinding.ActivityMainBinding
@@ -42,6 +43,7 @@ import com.example.arkiv.ui.MainViewModel
 import com.example.arkiv.ui.SearchUiState
 import com.example.arkiv.ui.WaybackUiState
 import com.example.arkiv.utils.AudioPlayerManager
+import com.example.arkiv.utils.DateUtils
 import com.example.arkiv.utils.NetworkMonitor
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -55,9 +57,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var archiveAdapter: ArchiveAdapter
     private lateinit var favoritesManager: FavoritesManager
     private lateinit var searchHistoryManager: SearchHistoryManager
+    private lateinit var waybackHistoryManager: WaybackHistoryManager
+    private lateinit var themeManager: ThemeManager
     private lateinit var networkMonitor: NetworkMonitor
     private var selectedMediatype: String? = null
     private var isFavoritesTabActive: Boolean = false
+    private var wasOffline: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,7 +80,11 @@ class MainActivity : AppCompatActivity() {
 
         favoritesManager = FavoritesManager(this)
         searchHistoryManager = SearchHistoryManager(this)
+        waybackHistoryManager = WaybackHistoryManager(this)
+        themeManager = ThemeManager(this)
         networkMonitor = NetworkMonitor(this)
+
+        themeManager.applySavedTheme()
 
         setupUI()
         observeViewModel()
@@ -119,6 +128,7 @@ class MainActivity : AppCompatActivity() {
             }
             R.id.action_clear_history -> {
                 searchHistoryManager.clearHistory()
+                waybackHistoryManager.clearHistory()
                 Toast.makeText(this, "Search history cleared", Toast.LENGTH_SHORT).show()
                 true
             }
@@ -277,6 +287,7 @@ class MainActivity : AppCompatActivity() {
                 if (!url.startsWith("http://") && !url.startsWith("https://")) {
                     url = "https://$url"
                 }
+                waybackHistoryManager.addUrl(url)
                 viewModel.checkWaybackUrl(url)
             } else {
                 Toast.makeText(this, getString(R.string.toast_enter_url), Toast.LENGTH_SHORT).show()
@@ -336,6 +347,12 @@ class MainActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 networkMonitor.isConnected.collect { isConnected ->
                     binding.tvOfflineWarning.visibility = if (isConnected) View.GONE else View.VISIBLE
+                    if (isConnected && wasOffline) {
+                        wasOffline = false
+                        viewModel.refresh()
+                    } else if (!isConnected) {
+                        wasOffline = true
+                    }
                 }
             }
         }
@@ -403,8 +420,9 @@ class MainActivity : AppCompatActivity() {
                 val snapshot = state.waybackResponse.archivedSnapshots?.closest
                 if (snapshot != null && snapshot.available && !snapshot.url.isNullOrBlank()) {
                     val snapshotUrl = snapshot.url
+                    val formattedTime = DateUtils.formatWaybackTimestamp(snapshot.timestamp)
                     binding.tvWaybackStatus.text = getString(R.string.wayback_snapshot_available, snapshot.status ?: "200")
-                    binding.tvWaybackTimestamp.text = getString(R.string.wayback_timestamp, snapshot.timestamp ?: "Unknown")
+                    binding.tvWaybackTimestamp.text = getString(R.string.wayback_timestamp, formattedTime)
                     binding.btnOpenWaybackUrl.setOnClickListener {
                         openInBrowser(snapshotUrl)
                     }
@@ -541,9 +559,9 @@ class MainActivity : AppCompatActivity() {
 
                             val statsText = buildString {
                                 if (views != null && views.views > 0) {
-                                    append(String.format(Locale.US, "Views: %,d", views.views))
+                                    append("Views: ${DateUtils.formatCompactNumber(views.views)}")
                                 } else if (doc.downloads > 0) {
-                                    append(String.format(Locale.US, "Downloads: %,d", doc.downloads))
+                                    append("Downloads: ${DateUtils.formatCompactNumber(doc.downloads)}")
                                 }
                                 if (allFiles.isNotEmpty()) {
                                     if (isNotEmpty()) append(" | ")
@@ -618,11 +636,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun toggleThemeMode() {
         val currentNightMode = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
-        if (currentNightMode == android.content.res.Configuration.UI_MODE_NIGHT_YES) {
-            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
-        } else {
-            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
-        }
+        themeManager.toggleTheme(currentNightMode)
     }
 
     private fun downloadFileWithManager(fileName: String, url: String) {
@@ -654,10 +668,17 @@ class MainActivity : AppCompatActivity() {
 
     private fun openInBrowser(url: String) {
         try {
-            val intent = Intent(Intent.ACTION_VIEW, url.toUri())
-            startActivity(intent)
-        } catch (e: Exception) {
-            Toast.makeText(this, getString(R.string.toast_unable_open_url, e.localizedMessage ?: "Invalid URL"), Toast.LENGTH_SHORT).show()
+            val customTabsIntent = CustomTabsIntent.Builder()
+                .setShowTitle(true)
+                .build()
+            customTabsIntent.launchUrl(this, url.toUri())
+        } catch (_: Exception) {
+            try {
+                val intent = Intent(Intent.ACTION_VIEW, url.toUri())
+                startActivity(intent)
+            } catch (e: Exception) {
+                Toast.makeText(this, getString(R.string.toast_unable_open_url, e.localizedMessage ?: "Invalid URL"), Toast.LENGTH_SHORT).show()
+            }
         }
     }
 }

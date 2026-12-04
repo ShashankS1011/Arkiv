@@ -42,6 +42,7 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.swiperefreshlayout)
+    implementation(libs.androidx.browser)
     implementation(libs.material)
 
     implementation(libs.retrofit)
