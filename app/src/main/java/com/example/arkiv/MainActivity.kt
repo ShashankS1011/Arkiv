@@ -8,15 +8,18 @@ import android.os.Bundle
 import android.os.Environment
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.HapticFeedbackConstants
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.browser.customtabs.CustomTabsIntent
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -129,6 +132,7 @@ class MainActivity : AppCompatActivity() {
             R.id.action_clear_history -> {
                 searchHistoryManager.clearHistory()
                 waybackHistoryManager.clearHistory()
+                updateSearchHistoryAdapter()
                 Toast.makeText(this, "Search history cleared", Toast.LENGTH_SHORT).show()
                 true
             }
@@ -137,6 +141,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupUI() {
+        updateSearchHistoryAdapter()
+
         // Setup Search RecyclerView
         archiveAdapter = ArchiveAdapter(
             onItemClick = { doc ->
@@ -146,6 +152,7 @@ class MainActivity : AppCompatActivity() {
                 copyToClipboard("Archive Item Link", doc.archiveUrl)
             },
             onFavoriteClick = { doc ->
+                binding.main.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                 val isFav = favoritesManager.toggleFavorite(doc)
                 val msg = if (isFav) getString(R.string.toast_added_favorites) else getString(R.string.toast_removed_favorites)
                 Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
@@ -181,6 +188,7 @@ class MainActivity : AppCompatActivity() {
 
         // Swipe To Refresh
         binding.swipeRefresh.setOnRefreshListener {
+            binding.main.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             if (isFavoritesTabActive) {
                 showFavoritesList()
                 binding.swipeRefresh.isRefreshing = false
@@ -282,8 +290,8 @@ class MainActivity : AppCompatActivity() {
 
         // Wayback Check Listener
         binding.btnCheckWayback.setOnClickListener {
-            var url = binding.etWaybackUrl.text?.toString()?.trim()
-            if (!url.isNullOrBlank()) {
+            var url = binding.etWaybackUrl.text?.toString()?.trim()?.trimEnd('/') ?: ""
+            if (url.isNotEmpty()) {
                 if (!url.startsWith("http://") && !url.startsWith("https://")) {
                     url = "https://$url"
                 }
@@ -293,6 +301,12 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, getString(R.string.toast_enter_url), Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    private fun updateSearchHistoryAdapter() {
+        val history = searchHistoryManager.getHistory()
+        val adapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, history)
+        binding.etSearch.setAdapter(adapter)
     }
 
     private fun showFavoritesList() {
@@ -317,6 +331,7 @@ class MainActivity : AppCompatActivity() {
         val query = binding.etSearch.text?.toString()?.trim()
         if (!query.isNullOrBlank()) {
             searchHistoryManager.addQuery(query)
+            updateSearchHistoryAdapter()
             viewModel.search(query, selectedMediatype)
         } else {
             Toast.makeText(this, getString(R.string.toast_enter_query), Toast.LENGTH_SHORT).show()
@@ -421,6 +436,14 @@ class MainActivity : AppCompatActivity() {
                 if (snapshot != null && snapshot.available && !snapshot.url.isNullOrBlank()) {
                     val snapshotUrl = snapshot.url
                     val formattedTime = DateUtils.formatWaybackTimestamp(snapshot.timestamp)
+                    val httpStatus = snapshot.status?.toIntOrNull() ?: 200
+                    val statusColor = when (httpStatus) {
+                        in 200..299 -> ContextCompat.getColor(this, android.R.color.holo_green_dark)
+                        in 300..399 -> ContextCompat.getColor(this, android.R.color.holo_blue_dark)
+                        in 400..499 -> ContextCompat.getColor(this, android.R.color.holo_orange_dark)
+                        else -> ContextCompat.getColor(this, android.R.color.holo_red_dark)
+                    }
+                    binding.tvWaybackStatus.setTextColor(statusColor)
                     binding.tvWaybackStatus.text = getString(R.string.wayback_snapshot_available, snapshot.status ?: "200")
                     binding.tvWaybackTimestamp.text = getString(R.string.wayback_timestamp, formattedTime)
                     binding.btnOpenWaybackUrl.setOnClickListener {
