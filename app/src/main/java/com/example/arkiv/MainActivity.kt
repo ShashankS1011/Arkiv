@@ -247,6 +247,29 @@ class MainActivity : AppCompatActivity() {
             performSearch()
         }
 
+        // Wayback Quick Suggestions
+        binding.chipWaybackGoogle.setOnClickListener {
+            binding.etWaybackUrl.setText("google.com")
+            binding.btnCheckWayback.performClick()
+        }
+        binding.chipWaybackWikipedia.setOnClickListener {
+            binding.etWaybackUrl.setText("wikipedia.org")
+            binding.btnCheckWayback.performClick()
+        }
+        binding.chipWaybackApple.setOnClickListener {
+            binding.etWaybackUrl.setText("apple.com")
+            binding.btnCheckWayback.performClick()
+        }
+        binding.chipWaybackGeocities.setOnClickListener {
+            binding.etWaybackUrl.setText("geocities.com")
+            binding.btnCheckWayback.performClick()
+        }
+
+        // Retry Action Button
+        binding.btnRetrySearch.setOnClickListener {
+            performSearch()
+        }
+
         // Wayback Check Listener
         binding.btnCheckWayback.setOnClickListener {
             var url = binding.etWaybackUrl.text?.toString()?.trim()
@@ -323,6 +346,7 @@ class MainActivity : AppCompatActivity() {
         when (state) {
             is SearchUiState.Idle -> {
                 binding.pbSearchLoading.visibility = View.GONE
+                binding.btnRetrySearch.visibility = View.GONE
                 binding.tvSearchStatus.visibility = View.VISIBLE
                 binding.tvSearchStatus.text = getString(R.string.search_status_prompt)
                 binding.rvSearchResults.visibility = View.GONE
@@ -330,12 +354,14 @@ class MainActivity : AppCompatActivity() {
             }
             is SearchUiState.Loading -> {
                 binding.pbSearchLoading.visibility = View.VISIBLE
+                binding.btnRetrySearch.visibility = View.GONE
                 binding.tvSearchStatus.visibility = View.GONE
                 binding.rvSearchResults.visibility = View.GONE
                 binding.tvResultsCount.visibility = View.GONE
             }
             is SearchUiState.Success -> {
                 binding.pbSearchLoading.visibility = View.GONE
+                binding.btnRetrySearch.visibility = View.GONE
                 if (state.items.isEmpty()) {
                     binding.tvSearchStatus.visibility = View.VISIBLE
                     binding.tvSearchStatus.text = getString(R.string.search_no_results)
@@ -351,6 +377,7 @@ class MainActivity : AppCompatActivity() {
             }
             is SearchUiState.Error -> {
                 binding.pbSearchLoading.visibility = View.GONE
+                binding.btnRetrySearch.visibility = View.VISIBLE
                 binding.tvSearchStatus.visibility = View.VISIBLE
                 binding.tvSearchStatus.text = getString(R.string.search_error_prefix, state.message)
                 binding.rvSearchResults.visibility = View.GONE
@@ -458,6 +485,24 @@ class MainActivity : AppCompatActivity() {
             layoutManager = LinearLayoutManager(this@MainActivity)
             addItemDecoration(DividerItemDecoration(this@MainActivity, LinearLayoutManager.VERTICAL))
             adapter = filesAdapter
+        }
+
+        dialogBinding.chipGroupFileFormatFilter.setOnCheckedStateChangeListener { _, checkedIds ->
+            val filterFmt = when (checkedIds.firstOrNull()) {
+                R.id.chipFilePdf -> "pdf"
+                R.id.chipFileAudio -> "mp3"
+                R.id.chipFileVideo -> "mp4"
+                else -> null
+            }
+            if (filterFmt == null) {
+                filesAdapter.submitList(allFiles)
+            } else {
+                val filtered = allFiles.filter {
+                    (it.format ?: it.name).lowercase(Locale.US).contains(filterFmt) ||
+                    (it.format ?: it.name).lowercase(Locale.US).contains("vbr")
+                }
+                filesAdapter.submitList(filtered)
+            }
         }
 
         dialogBinding.etFileFilter.addTextChangedListener(object : TextWatcher {
