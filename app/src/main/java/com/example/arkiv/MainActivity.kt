@@ -330,12 +330,18 @@ class MainActivity : AppCompatActivity() {
         isFavoritesTabActive = false
         val query = binding.etSearch.text?.toString()?.trim()
         if (!query.isNullOrBlank()) {
+            hideKeyboard()
             searchHistoryManager.addQuery(query)
             updateSearchHistoryAdapter()
             viewModel.search(query, selectedMediatype)
         } else {
             Toast.makeText(this, getString(R.string.toast_enter_query), Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun hideKeyboard() {
+        val imm = getSystemService(INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
+        imm?.hideSoftInputFromWindow(binding.root.windowToken, 0)
     }
 
     private fun observeViewModel() {
@@ -483,6 +489,19 @@ class MainActivity : AppCompatActivity() {
         dialogBinding.tvDetailCreator.text = doc.creator?.let { "Creator: $it" } ?: "ID: ${doc.identifier}"
         dialogBinding.tvDetailDescription.text = doc.description ?: getString(R.string.detail_no_description)
 
+        if (doc.rawCollection != null) {
+            val collectionStr = doc.rawCollection.toString().replace("\"", "").replace("[", "").replace("]", "")
+            if (collectionStr.isNotBlank()) {
+                dialogBinding.chipCollection.visibility = View.VISIBLE
+                dialogBinding.chipCollection.text = "Collection: $collectionStr"
+                dialogBinding.chipCollection.setOnClickListener {
+                    dialog.dismiss()
+                    binding.etSearch.setText("collection:($collectionStr)")
+                    performSearch()
+                }
+            }
+        }
+
         if (!doc.description.isNullOrBlank()) {
             dialogBinding.btnToggleDescription.visibility = View.VISIBLE
             dialogBinding.btnToggleDescription.setOnClickListener {
@@ -505,6 +524,17 @@ class MainActivity : AppCompatActivity() {
         dialogBinding.btnCopyIdentifier.setOnClickListener {
             copyToClipboard("Archive Identifier", doc.identifier)
             Toast.makeText(this, getString(R.string.toast_id_copied), Toast.LENGTH_SHORT).show()
+        }
+        dialogBinding.btnCopySummary.setOnClickListener {
+            val summary = buildString {
+                append("Title: ").appendLine(doc.title)
+                if (!doc.creator.isNullOrBlank()) append("Creator: ").appendLine(doc.creator)
+                append("ID: ").appendLine(doc.identifier)
+                append("URL: ").appendLine(doc.archiveUrl)
+                append("Source: Internet Archive (Arkiv)")
+            }
+            copyToClipboard("Item Summary", summary)
+            Toast.makeText(this, getString(R.string.toast_summary_copied), Toast.LENGTH_SHORT).show()
         }
 
         val filesAdapter = FilesAdapter(

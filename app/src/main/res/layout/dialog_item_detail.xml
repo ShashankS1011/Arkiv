@@ -28,6 +28,16 @@
         android:textColor="?android:attr/textColorSecondary"
         tools:text="Creator: NASA" />
 
+    <com.google.android.material.chip.Chip
+        android:id="@+id/chipCollection"
+        style="@style/Widget.Material3.Chip.Suggestion"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:visibility="gone"
+        app:chipIcon="@drawable/ic_filter"
+        tools:text="Collection: nasa" />
+
     <TextView
         android:id="@+id/tvDetailStats"
         android:layout_width="match_parent"
@@ -89,6 +99,15 @@
             android:layout_marginStart="4dp"
             android:contentDescription="@string/cd_copy_id"
             app:icon="@drawable/ic_copy" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCopySummary"
+            style="?attr/materialIconButtonOutlinedStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:contentDescription="@string/cd_copy_summary"
+            app:icon="@drawable/ic_info" />
 
     </LinearLayout>
 
