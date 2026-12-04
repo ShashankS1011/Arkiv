@@ -1,3 +1,6 @@
+package com.example.arkiv
+
+import com.example.arkiv.data.model.ArchiveItemDoc
 import com.example.arkiv.data.model.FileMetadata
 import com.example.arkiv.data.model.SearchResponse
 import com.google.gson.Gson
@@ -45,6 +48,25 @@ class InternetArchiveApiTest {
         assertEquals("NASA, NASA History Office", doc?.creator)
         assertEquals("https://archive.org/services/img/apollo-11-flight-plan", doc?.thumbnailUrl)
         assertEquals("https://archive.org/details/apollo-11-flight-plan", doc?.archiveUrl)
+    }
+
+    @Test
+    fun testArchiveItemDocSingleStringFields() {
+        val json = """
+            {
+              "identifier": "single-creator-doc",
+              "title": "Single Creator Document",
+              "creator": "NASA History Division",
+              "mediatype": "texts"
+            }
+        """.trimIndent()
+
+        val doc = gson.fromJson(json, ArchiveItemDoc::class.java)
+
+        assertNotNull(doc)
+        assertEquals("single-creator-doc", doc.identifier)
+        assertEquals("Single Creator Document", doc.title)
+        assertEquals("NASA History Division", doc.creator)
     }
 
     @Test
