@@ -144,6 +144,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupUI() {
         updateSearchHistoryAdapter()
+        updateWaybackHistoryChips()
 
         // Setup Search RecyclerView
         archiveAdapter = ArchiveAdapter(
@@ -298,10 +299,26 @@ class MainActivity : AppCompatActivity() {
                     url = "https://$url"
                 }
                 waybackHistoryManager.addUrl(url)
+                updateWaybackHistoryChips()
                 viewModel.checkWaybackUrl(url)
             } else {
                 Toast.makeText(this, getString(R.string.toast_enter_url), Toast.LENGTH_SHORT).show()
             }
+        }
+    }
+
+    private fun updateWaybackHistoryChips() {
+        binding.chipGroupWaybackHistory.removeAllViews()
+        val history = waybackHistoryManager.getHistory().take(5)
+        for (url in history) {
+            val chip = com.google.android.material.chip.Chip(this).apply {
+                text = url.replace("https://", "").replace("http://", "").trimEnd('/')
+                setOnClickListener {
+                    binding.etWaybackUrl.setText(url)
+                    binding.btnCheckWayback.performClick()
+                }
+            }
+            binding.chipGroupWaybackHistory.addView(chip)
         }
     }
 
