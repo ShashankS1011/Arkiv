@@ -48,6 +48,7 @@ import com.example.arkiv.ui.WaybackUiState
 import com.example.arkiv.utils.AudioPlayerManager
 import com.example.arkiv.utils.DateUtils
 import com.example.arkiv.utils.NetworkMonitor
+import com.example.arkiv.utils.PlaybackState
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
@@ -92,6 +93,7 @@ class MainActivity : AppCompatActivity() {
         setupUI()
         observeViewModel()
         observeNetwork()
+        observeAudioPlayer()
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -373,6 +375,31 @@ class MainActivity : AppCompatActivity() {
                         viewModel.refresh()
                     } else if (!isConnected) {
                         wasOffline = true
+                    }
+                }
+            }
+        }
+    }
+
+    private fun observeAudioPlayer() {
+        binding.btnCloseAudioPlayer.setOnClickListener {
+            AudioPlayerManager.stopAudio()
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                AudioPlayerManager.playbackState.collect { state ->
+                    when (state) {
+                        is PlaybackState.Playing -> {
+                            binding.cardAudioPlayerBar.visibility = View.VISIBLE
+                            binding.tvAudioPlayerTitle.text = "▶ ${state.title}"
+                        }
+                        is PlaybackState.Paused -> {
+                            binding.cardAudioPlayerBar.visibility = View.VISIBLE
+                            binding.tvAudioPlayerTitle.text = "⏸ ${state.title}"
+                        }
+                        else -> {
+                            binding.cardAudioPlayerBar.visibility = View.GONE
+                        }
                     }
                 }
             }
