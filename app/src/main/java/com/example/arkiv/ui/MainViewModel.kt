@@ -48,14 +48,21 @@ class MainViewModel(
 
     private var currentRawQuery: String = ""
     private var currentMediatype: String? = null
+    private var currentSortOrder: String? = "downloads desc"
     private var currentPage: Int = 1
     private var isLoadingPage: Boolean = false
     private var isEndReached: Boolean = false
     private val currentItemList = mutableListOf<ArchiveItemDoc>()
 
-    fun search(query: String, mediatypeFilter: String? = null, isRefresh: Boolean = false) {
+    fun search(
+        query: String,
+        mediatypeFilter: String? = null,
+        sortOrder: String? = currentSortOrder,
+        isRefresh: Boolean = false
+    ) {
         currentRawQuery = query
         currentMediatype = mediatypeFilter
+        currentSortOrder = sortOrder
         currentPage = 1
         isEndReached = false
         currentItemList.clear()
@@ -68,7 +75,7 @@ class MainViewModel(
             }
             isLoadingPage = true
 
-            repository.searchItems(searchQuery, page = currentPage).fold(
+            repository.searchItems(searchQuery, page = currentPage, sort = sortOrder).fold(
                 onSuccess = { items ->
                     isLoadingPage = false
                     currentItemList.addAll(items)
@@ -85,6 +92,15 @@ class MainViewModel(
         }
     }
 
+    fun setSortOrder(sortOrder: String) {
+        if (currentSortOrder != sortOrder) {
+            currentSortOrder = sortOrder
+            if (currentRawQuery.isNotBlank()) {
+                search(currentRawQuery, currentMediatype, sortOrder = sortOrder)
+            }
+        }
+    }
+
     fun loadNextPage() {
         if (isLoadingPage || isEndReached || currentRawQuery.isBlank()) return
 
@@ -93,7 +109,7 @@ class MainViewModel(
         val searchQuery = buildSearchQuery(currentRawQuery, currentMediatype)
 
         viewModelScope.launch {
-            repository.searchItems(searchQuery, page = currentPage).fold(
+            repository.searchItems(searchQuery, page = currentPage, sort = currentSortOrder).fold(
                 onSuccess = { items ->
                     isLoadingPage = false
                     if (items.isEmpty()) {
@@ -113,7 +129,7 @@ class MainViewModel(
 
     fun refresh() {
         if (currentRawQuery.isNotBlank()) {
-            search(currentRawQuery, currentMediatype, isRefresh = true)
+            search(currentRawQuery, currentMediatype, sortOrder = currentSortOrder, isRefresh = true)
         }
     }
 

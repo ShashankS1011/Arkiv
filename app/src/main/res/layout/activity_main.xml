@@ -20,6 +20,18 @@
         app:titleTextColor="?attr/colorOnPrimary"
         app:subtitleTextColor="?attr/colorOnPrimary" />
 
+    <TextView
+        android:id="@+id/tvOfflineWarning"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#D97706"
+        android:padding="8dp"
+        android:text="@string/offline_warning"
+        android:textColor="#FFFFFF"
+        android:gravity="center"
+        android:textAppearance="?attr/textAppearanceLabelSmall"
+        android:visibility="gone" />
+
     <com.google.android.material.button.MaterialButtonToggleGroup
         android:id="@+id/toggleGroupMode"
         android:layout_width="match_parent"
@@ -45,6 +57,14 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/tab_wayback" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTabFavorites"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/tab_favorites" />
 
     </com.google.android.material.button.MaterialButtonToggleGroup>
 
@@ -175,6 +195,17 @@
 
             </LinearLayout>
         </HorizontalScrollView>
+
+        <TextView
+            android:id="@+id/tvResultsCount"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="2dp"
+            android:textAppearance="?attr/textAppearanceLabelMedium"
+            android:textColor="?android:attr/textColorSecondary"
+            android:visibility="gone"
+            tools:text="Found 5,420 items" />
 
         <FrameLayout
             android:layout_width="match_parent"

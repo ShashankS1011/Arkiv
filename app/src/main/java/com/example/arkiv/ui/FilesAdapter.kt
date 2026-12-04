@@ -1,6 +1,7 @@
 package com.example.arkiv.ui
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -11,7 +12,8 @@ import com.example.arkiv.databinding.ItemFileBinding
 import java.util.Locale
 
 class FilesAdapter(
-    private val onDownloadClick: (FileMetadata) -> Unit
+    private val onDownloadClick: (FileMetadata) -> Unit,
+    private val onStreamAudioClick: (FileMetadata) -> Unit
 ) : ListAdapter<FileMetadata, FilesAdapter.FileViewHolder>(DiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): FileViewHolder {
@@ -20,7 +22,7 @@ class FilesAdapter(
             parent,
             false
         )
-        return FileViewHolder(binding, onDownloadClick)
+        return FileViewHolder(binding, onDownloadClick, onStreamAudioClick)
     }
 
     override fun onBindViewHolder(holder: FileViewHolder, position: Int) {
@@ -29,7 +31,8 @@ class FilesAdapter(
 
     class FileViewHolder(
         private val binding: ItemFileBinding,
-        private val onDownloadClick: (FileMetadata) -> Unit
+        private val onDownloadClick: (FileMetadata) -> Unit,
+        private val onStreamAudioClick: (FileMetadata) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(file: FileMetadata) {
@@ -45,6 +48,17 @@ class FilesAdapter(
             val iconRes = getIconForFormat(file.format, file.name)
             binding.ivFileIcon.setImageResource(iconRes)
 
+            val fmt = (file.format ?: file.name).lowercase(Locale.US)
+            val isAudio = fmt.contains("mp3") || fmt.contains("ogg") || fmt.contains("flac") || fmt.contains("vbr")
+            if (isAudio) {
+                binding.btnStreamAudio.visibility = View.VISIBLE
+                binding.btnStreamAudio.setOnClickListener {
+                    onStreamAudioClick(file)
+                }
+            } else {
+                binding.btnStreamAudio.visibility = View.GONE
+            }
+
             binding.btnDownloadFile.setOnClickListener {
                 onDownloadClick(file)
             }
@@ -59,7 +73,7 @@ class FilesAdapter(
                 fmt.contains("pdf") || fmt.contains("epub") || fmt.contains("text") || fmt.contains("txt") -> R.drawable.ic_book
                 fmt.contains("mp4") || fmt.contains("ogv") || fmt.contains("h.264") || fmt.contains("movie") || fmt.contains("video") -> R.drawable.ic_movie
                 fmt.contains("mp3") || fmt.contains("flac") || fmt.contains("ogg") || fmt.contains("audio") || fmt.contains("vbr") -> R.drawable.ic_audio
-                fmt.contains("zip") || fmt.contains("iso") || fmt.contains("exe") || fmt.contains("exe") || fmt.contains("software") -> R.drawable.ic_software
+                fmt.contains("zip") || fmt.contains("iso") || fmt.contains("exe") || fmt.contains("software") -> R.drawable.ic_software
                 else -> R.drawable.ic_archive_logo
             }
         }

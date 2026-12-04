@@ -3,6 +3,7 @@ package com.example.arkiv.ui
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -13,7 +14,9 @@ import com.example.arkiv.databinding.ItemArchiveDocBinding
 import java.util.Locale
 
 class ArchiveAdapter(
-    private val onItemClick: (ArchiveItemDoc) -> Unit
+    private val onItemClick: (ArchiveItemDoc) -> Unit,
+    private val onFavoriteClick: (ArchiveItemDoc) -> Unit,
+    private val isFavoriteCheck: (String) -> Boolean
 ) : ListAdapter<ArchiveItemDoc, ArchiveAdapter.ArchiveViewHolder>(DiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ArchiveViewHolder {
@@ -22,7 +25,7 @@ class ArchiveAdapter(
             parent,
             false
         )
-        return ArchiveViewHolder(binding, onItemClick)
+        return ArchiveViewHolder(binding, onItemClick, onFavoriteClick, isFavoriteCheck)
     }
 
     override fun onBindViewHolder(holder: ArchiveViewHolder, position: Int) {
@@ -31,7 +34,9 @@ class ArchiveAdapter(
 
     class ArchiveViewHolder(
         private val binding: ItemArchiveDocBinding,
-        private val onItemClick: (ArchiveItemDoc) -> Unit
+        private val onItemClick: (ArchiveItemDoc) -> Unit,
+        private val onFavoriteClick: (ArchiveItemDoc) -> Unit,
+        private val isFavoriteCheck: (String) -> Boolean
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(doc: ArchiveItemDoc) {
@@ -56,6 +61,27 @@ class ArchiveAdapter(
                 binding.tvDownloads.text = String.format(Locale.US, "%,d", doc.downloads)
             } else {
                 binding.tvDownloads.visibility = View.GONE
+            }
+
+            val isFav = isFavoriteCheck(doc.identifier)
+            if (isFav) {
+                binding.btnFavorite.setImageResource(R.drawable.ic_heart)
+                binding.btnFavorite.setColorFilter(ContextCompat.getColor(binding.root.context, android.R.color.holo_red_dark))
+            } else {
+                binding.btnFavorite.setImageResource(R.drawable.ic_heart)
+                binding.btnFavorite.clearColorFilter()
+            }
+
+            binding.btnFavorite.setOnClickListener {
+                onFavoriteClick(doc)
+                val newFavState = isFavoriteCheck(doc.identifier)
+                if (newFavState) {
+                    binding.btnFavorite.setImageResource(R.drawable.ic_heart)
+                    binding.btnFavorite.setColorFilter(ContextCompat.getColor(binding.root.context, android.R.color.holo_red_dark))
+                } else {
+                    binding.btnFavorite.setImageResource(R.drawable.ic_heart)
+                    binding.btnFavorite.clearColorFilter()
+                }
             }
 
             val fallbackIcon = getIconForMediatype(doc.mediatype)

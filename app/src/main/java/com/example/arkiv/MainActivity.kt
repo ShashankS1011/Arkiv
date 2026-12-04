@@ -4,12 +4,15 @@ import android.app.DownloadManager
 import android.content.Intent
 import android.os.Bundle
 import android.os.Environment
+import android.view.Menu
+import android.view.MenuItem
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -19,8 +22,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.arkiv.data.local.FavoritesManager
+import com.example.arkiv.data.local.SearchHistoryManager
 import com.example.arkiv.data.model.ArchiveItemDoc
 import com.example.arkiv.databinding.ActivityMainBinding
+import com.example.arkiv.databinding.DialogAboutBinding
 import com.example.arkiv.databinding.DialogItemDetailBinding
 import com.example.arkiv.ui.ArchiveAdapter
 import com.example.arkiv.ui.FilesAdapter
@@ -28,7 +34,10 @@ import com.example.arkiv.ui.ItemDetailUiState
 import com.example.arkiv.ui.MainViewModel
 import com.example.arkiv.ui.SearchUiState
 import com.example.arkiv.ui.WaybackUiState
+import com.example.arkiv.utils.AudioPlayerManager
+import com.example.arkiv.utils.NetworkMonitor
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -37,7 +46,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private val viewModel: MainViewModel by viewModels()
     private lateinit var archiveAdapter: ArchiveAdapter
+    private lateinit var favoritesManager: FavoritesManager
+    private lateinit var searchHistoryManager: SearchHistoryManager
+    private lateinit var networkMonitor: NetworkMonitor
     private var selectedMediatype: String? = null
+    private var isFavoritesTabActive: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,21 +58,86 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        setSupportActionBar(binding.toolbar)
+
         ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
 
+        favoritesManager = FavoritesManager(this)
+        searchHistoryManager = SearchHistoryManager(this)
+        networkMonitor = NetworkMonitor(this)
+
         setupUI()
         observeViewModel()
+        observeNetwork()
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.menu_main, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.sort_downloads -> {
+                viewModel.setSortOrder("downloads desc")
+                Toast.makeText(this, "Sorted by Most Downloaded", Toast.LENGTH_SHORT).show()
+                true
+            }
+            R.id.sort_newest -> {
+                viewModel.setSortOrder("date desc")
+                Toast.makeText(this, "Sorted by Newest First", Toast.LENGTH_SHORT).show()
+                true
+            }
+            R.id.sort_oldest -> {
+                viewModel.setSortOrder("date asc")
+                Toast.makeText(this, "Sorted by Oldest First", Toast.LENGTH_SHORT).show()
+                true
+            }
+            R.id.sort_title -> {
+                viewModel.setSortOrder("title asc")
+                Toast.makeText(this, "Sorted by Title (A-Z)", Toast.LENGTH_SHORT).show()
+                true
+            }
+            R.id.action_theme -> {
+                toggleThemeMode()
+                true
+            }
+            R.id.action_about -> {
+                showAboutDialog()
+                true
+            }
+            R.id.action_clear_history -> {
+                searchHistoryManager.clearHistory()
+                Toast.makeText(this, "Search history cleared", Toast.LENGTH_SHORT).show()
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
     }
 
     private fun setupUI() {
         // Setup Search RecyclerView
-        archiveAdapter = ArchiveAdapter { doc ->
-            showItemDetailDialog(doc)
-        }
+        archiveAdapter = ArchiveAdapter(
+            onItemClick = { doc ->
+                showItemDetailDialog(doc)
+            },
+            onFavoriteClick = { doc ->
+                val isFav = favoritesManager.toggleFavorite(doc)
+                val msg = if (isFav) getString(R.string.toast_added_favorites) else getString(R.string.toast_removed_favorites)
+                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                if (isFavoritesTabActive) {
+                    showFavoritesList()
+                }
+            },
+            isFavoriteCheck = { identifier ->
+                favoritesManager.isFavorite(identifier)
+            }
+        )
+
         val layoutManager = LinearLayoutManager(this@MainActivity)
         binding.rvSearchResults.apply {
             this.layoutManager = layoutManager
@@ -67,7 +145,7 @@ class MainActivity : AppCompatActivity() {
             addOnScrollListener(object : RecyclerView.OnScrollListener() {
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                     super.onScrolled(recyclerView, dx, dy)
-                    if (dy > 0) {
+                    if (dy > 0 && !isFavoritesTabActive) {
                         val visibleItemCount = layoutManager.childCount
                         val totalItemCount = layoutManager.itemCount
                         val pastVisibleItems = layoutManager.findFirstVisibleItemPosition()
@@ -81,20 +159,35 @@ class MainActivity : AppCompatActivity() {
 
         // Swipe To Refresh
         binding.swipeRefresh.setOnRefreshListener {
-            viewModel.refresh()
+            if (isFavoritesTabActive) {
+                showFavoritesList()
+                binding.swipeRefresh.isRefreshing = false
+            } else {
+                viewModel.refresh()
+            }
         }
 
-        // Setup Mode Toggle (Search vs Wayback Machine)
+        // Setup Mode Toggle (Search vs Wayback Machine vs Favorites)
         binding.toggleGroupMode.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (isChecked) {
                 when (checkedId) {
                     R.id.btnTabSearch -> {
+                        isFavoritesTabActive = false
                         binding.layoutSearchSection.visibility = View.VISIBLE
                         binding.layoutWaybackSection.visibility = View.GONE
+                        binding.tilSearch.visibility = View.VISIBLE
                     }
                     R.id.btnTabWayback -> {
+                        isFavoritesTabActive = false
                         binding.layoutSearchSection.visibility = View.GONE
                         binding.layoutWaybackSection.visibility = View.VISIBLE
+                    }
+                    R.id.btnTabFavorites -> {
+                        isFavoritesTabActive = true
+                        binding.layoutSearchSection.visibility = View.VISIBLE
+                        binding.layoutWaybackSection.visibility = View.GONE
+                        binding.tilSearch.visibility = View.GONE
+                        showFavoritesList()
                     }
                 }
             }
@@ -119,26 +212,26 @@ class MainActivity : AppCompatActivity() {
                 R.id.chipSoftware -> "software"
                 else -> null
             }
-            if (binding.etSearch.text?.isNotBlank() == true) {
+            if (binding.etSearch.text?.isNotBlank() == true && !isFavoritesTabActive) {
                 performSearch()
             }
         }
 
         // Preset Suggestion Chips
         binding.chipPresetNasa.setOnClickListener {
-            binding.etSearch.setText("nasa")
+            binding.etSearch.setText(R.string.preset_nasa)
             performSearch()
         }
         binding.chipPresetRadio.setOnClickListener {
-            binding.etSearch.setText("old time radio")
+            binding.etSearch.setText(R.string.preset_old_radio)
             performSearch()
         }
         binding.chipPresetFilms.setOnClickListener {
-            binding.etSearch.setText("classic films")
+            binding.etSearch.setText(R.string.preset_classic_films)
             performSearch()
         }
         binding.chipPresetMsdos.setOnClickListener {
-            binding.etSearch.setText("msdos games")
+            binding.etSearch.setText(R.string.preset_msdos)
             performSearch()
         }
 
@@ -153,9 +246,28 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun showFavoritesList() {
+        val favorites = favoritesManager.getFavorites()
+        binding.pbSearchLoading.visibility = View.GONE
+        if (favorites.isEmpty()) {
+            binding.tvSearchStatus.visibility = View.VISIBLE
+            binding.tvSearchStatus.text = getString(R.string.search_no_favorites)
+            binding.rvSearchResults.visibility = View.GONE
+            binding.tvResultsCount.visibility = View.GONE
+        } else {
+            binding.tvSearchStatus.visibility = View.GONE
+            binding.rvSearchResults.visibility = View.VISIBLE
+            binding.tvResultsCount.visibility = View.VISIBLE
+            binding.tvResultsCount.text = getString(R.string.search_results_count, favorites.size)
+            archiveAdapter.submitList(favorites)
+        }
+    }
+
     private fun performSearch() {
+        isFavoritesTabActive = false
         val query = binding.etSearch.text?.toString()?.trim()
         if (!query.isNullOrBlank()) {
+            searchHistoryManager.addQuery(query)
             viewModel.search(query, selectedMediatype)
         } else {
             Toast.makeText(this, getString(R.string.toast_enter_query), Toast.LENGTH_SHORT).show()
@@ -167,13 +279,25 @@ class MainActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     viewModel.searchState.collect { state ->
-                        handleSearchUiState(state)
+                        if (!isFavoritesTabActive) {
+                            handleSearchUiState(state)
+                        }
                     }
                 }
                 launch {
                     viewModel.waybackState.collect { state ->
                         handleWaybackUiState(state)
                     }
+                }
+            }
+        }
+    }
+
+    private fun observeNetwork() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                networkMonitor.isConnected.collect { isConnected ->
+                    binding.tvOfflineWarning.visibility = if (isConnected) View.GONE else View.VISIBLE
                 }
             }
         }
@@ -187,11 +311,13 @@ class MainActivity : AppCompatActivity() {
                 binding.tvSearchStatus.visibility = View.VISIBLE
                 binding.tvSearchStatus.text = getString(R.string.search_status_prompt)
                 binding.rvSearchResults.visibility = View.GONE
+                binding.tvResultsCount.visibility = View.GONE
             }
             is SearchUiState.Loading -> {
                 binding.pbSearchLoading.visibility = View.VISIBLE
                 binding.tvSearchStatus.visibility = View.GONE
                 binding.rvSearchResults.visibility = View.GONE
+                binding.tvResultsCount.visibility = View.GONE
             }
             is SearchUiState.Success -> {
                 binding.pbSearchLoading.visibility = View.GONE
@@ -199,9 +325,12 @@ class MainActivity : AppCompatActivity() {
                     binding.tvSearchStatus.visibility = View.VISIBLE
                     binding.tvSearchStatus.text = getString(R.string.search_no_results)
                     binding.rvSearchResults.visibility = View.GONE
+                    binding.tvResultsCount.visibility = View.GONE
                 } else {
                     binding.tvSearchStatus.visibility = View.GONE
                     binding.rvSearchResults.visibility = View.VISIBLE
+                    binding.tvResultsCount.visibility = View.VISIBLE
+                    binding.tvResultsCount.text = getString(R.string.search_results_count, state.items.size)
                     archiveAdapter.submitList(state.items)
                 }
             }
@@ -210,6 +339,7 @@ class MainActivity : AppCompatActivity() {
                 binding.tvSearchStatus.visibility = View.VISIBLE
                 binding.tvSearchStatus.text = getString(R.string.search_error_prefix, state.message)
                 binding.rvSearchResults.visibility = View.GONE
+                binding.tvResultsCount.visibility = View.GONE
             }
         }
     }
@@ -268,10 +398,17 @@ class MainActivity : AppCompatActivity() {
             shareUrl(doc.title, doc.archiveUrl)
         }
 
-        val filesAdapter = FilesAdapter { file ->
-            val downloadUrl = file.getDownloadUrl(doc.identifier)
-            downloadFileWithManager(file.name, downloadUrl)
-        }
+        val filesAdapter = FilesAdapter(
+            onDownloadClick = { file ->
+                val downloadUrl = file.getDownloadUrl(doc.identifier)
+                downloadFileWithManager(file.name, downloadUrl)
+            },
+            onStreamAudioClick = { file ->
+                val streamUrl = file.getDownloadUrl(doc.identifier)
+                AudioPlayerManager.playAudio(streamUrl, file.title ?: file.name)
+                Toast.makeText(this, "Streaming: ${file.title ?: file.name}", Toast.LENGTH_SHORT).show()
+            }
+        )
         dialogBinding.rvFiles.apply {
             layoutManager = LinearLayoutManager(this@MainActivity)
             addItemDecoration(DividerItemDecoration(this@MainActivity, LinearLayoutManager.VERTICAL))
@@ -325,7 +462,38 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        dialog.setOnDismissListener {
+            AudioPlayerManager.stopAudio()
+        }
+
         dialog.show()
+    }
+
+    private fun showAboutDialog() {
+        val aboutBinding = DialogAboutBinding.inflate(layoutInflater)
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setView(aboutBinding.root)
+            .setPositiveButton("Close") { d, _ -> d.dismiss() }
+            .create()
+
+        aboutBinding.tvAboutVersion.text = "Version 1.2.0 (Build 2)"
+        aboutBinding.btnOpenGithub.setOnClickListener {
+            openInBrowser("https://github.com/ShashankS1011/Arkiv")
+        }
+        aboutBinding.btnOpenArchiveOrg.setOnClickListener {
+            openInBrowser("https://archive.org")
+        }
+
+        dialog.show()
+    }
+
+    private fun toggleThemeMode() {
+        val currentNightMode = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
+        if (currentNightMode == android.content.res.Configuration.UI_MODE_NIGHT_YES) {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+        } else {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+        }
     }
 
     private fun downloadFileWithManager(fileName: String, url: String) {
