@@ -124,6 +124,24 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        // Preset Suggestion Chips
+        binding.chipPresetNasa.setOnClickListener {
+            binding.etSearch.setText("nasa")
+            performSearch()
+        }
+        binding.chipPresetRadio.setOnClickListener {
+            binding.etSearch.setText("old time radio")
+            performSearch()
+        }
+        binding.chipPresetFilms.setOnClickListener {
+            binding.etSearch.setText("classic films")
+            performSearch()
+        }
+        binding.chipPresetMsdos.setOnClickListener {
+            binding.etSearch.setText("msdos games")
+            performSearch()
+        }
+
         // Wayback Check Listener
         binding.btnCheckWayback.setOnClickListener {
             val url = binding.etWaybackUrl.text?.toString()?.trim()

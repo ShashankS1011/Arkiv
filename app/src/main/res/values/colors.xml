@@ -1,27 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand colors -->
-    <color name="primary">#2B5B84</color>
-    <color name="on_primary">#FFFFFF</color>
-    <color name="primary_container">#D2E5F5</color>
-    <color name="on_primary_container">#001D33</color>
+    <!-- Brand Light Palette -->
+    <color name="primary_light">#0F476C</color>
+    <color name="on_primary_light">#FFFFFF</color>
+    <color name="primary_container_light">#D2E5F5</color>
+    <color name="on_primary_container_light">#001D33</color>
 
-    <color name="secondary">#535F70</color>
-    <color name="on_secondary">#FFFFFF</color>
+    <color name="secondary_light">#006B76</color>
+    <color name="on_secondary_light">#FFFFFF</color>
+    <color name="secondary_container_light">#CCEBF0</color>
+    <color name="on_secondary_container_light">#002024</color>
 
-    <color name="background_light">#F8F9FC</color>
+    <color name="background_light">#F8FAFC</color>
     <color name="surface_light">#FFFFFF</color>
-    <color name="on_surface_light">#1A1C1E</color>
+    <color name="surface_variant_light">#F1F5F9</color>
+    <color name="on_surface_light">#0F172A</color>
+    <color name="outline_light">#CBD5E1</color>
+    <color name="outline_variant_light">#E2E8F0</color>
 
-    <!-- Dark colors -->
-    <color name="primary_dark">#A0C9EF</color>
+    <!-- Brand Dark Palette -->
+    <color name="primary_dark">#82C3F5</color>
     <color name="on_primary_dark">#003354</color>
     <color name="primary_container_dark">#0F476C</color>
     <color name="on_primary_container_dark">#D2E5F5</color>
 
-    <color name="background_dark">#111318</color>
-    <color name="surface_dark">#191C20</color>
-    <color name="on_surface_dark">#E2E2E6</color>
+    <color name="secondary_dark">#80D4E0</color>
+    <color name="on_secondary_dark">#00363C</color>
+    <color name="secondary_container_dark">#004F57</color>
+    <color name="on_secondary_container_dark">#CCEBF0</color>
+
+    <color name="background_dark">#0B0F17</color>
+    <color name="surface_dark">#111827</color>
+    <color name="surface_variant_dark">#1E293B</color>
+    <color name="on_surface_dark">#F1F5F9</color>
+    <color name="outline_dark">#475569</color>
+    <color name="outline_variant_dark">#334155</color>
 
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
