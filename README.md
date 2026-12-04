@@ -1,4 +1,4 @@
-# Arkiv - Internet Archive Explorer 📚🎬🎵💾
+# Arkiv - Internet Archive Explorer
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0+-7F52FF.svg?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
@@ -7,29 +7,29 @@
 
 **Arkiv** is a production-grade, modern Android application built with Kotlin and Material 3 that allows users to search, explore, inspect, stream, and download content from the [Internet Archive](https://archive.org/) (`archive.org`) as well as check website historical snapshots on the **Wayback Machine**.
 
-Created with ❤️ by **Shashank** ([@ShashankS1011](https://github.com/ShashankS1011)).
+Created by **Shashank** ([@ShashankS1011](https://github.com/ShashankS1011)).
 
 ---
 
-## ✨ Features
+## Features
 
-* 🔍 **Advanced Archive Search**: Search millions of digitized books, historic films, live music recordings, and vintage software.
-* 🏷️ **Dynamic Mediatype Filtering & Presets**: Filter search results between **Texts**, **Movies**, **Audio**, **Software**, or explore quick curated topics (**NASA**, **Old Time Radio**, **Classic Films**, **MS-DOS Games**).
-* 🔀 **Custom Sort Orders**: Sort results by Most Downloaded (`downloads desc`), Newest First (`date desc`), Oldest First (`date asc`), or Title (`title asc`).
-* ❤️ **Favorites & Bookmarks System**: Save your favorite items locally to view anytime in the **Favorites** tab.
-* 🎧 **In-App Audio Streaming**: Play and preview MP3/Audio files directly within the item detail bottom sheet.
-* 📜 **Infinite Pagination & Swipe-to-Refresh**: Smooth scrolling with automatic next-page loading and pull-to-refresh capabilities.
-* 📄 **Item Metadata & File Explorer**: Inspect detailed item descriptions, view/download metrics, file hashes, and explore all original/derived file formats.
-* 📥 **Native File Downloading**: Queue direct downloads into Android's system `DownloadManager` with notification progress updates.
-* 🌐 **Wayback Machine Checker**: Verify historical web snapshot availability, timestamps, and open archived versions instantly in-browser.
-* 📡 **Live Network Monitor**: Offline warning banner alerting users when network connection drops.
-* ℹ️ **Dedicated About & Developer Info**: Interactive modal detailing the developer profile, GitHub repository, and an educational background on the Internet Archive.
-* 📤 **One-Tap Share**: Share items and archive links via native Android Share Chooser (`Intent.ACTION_SEND`).
-* 🛡️ **Play Store & R8 Ready**: Fully optimized with ProGuard keep rules and `@Keep` annotations to prevent R8 serialization issues in release builds.
+* **Advanced Archive Search**: Search millions of digitized books, historic films, live music recordings, and vintage software.
+* **Dynamic Mediatype Filtering & Presets**: Filter search results between **Texts**, **Movies**, **Audio**, **Software**, or explore quick curated topics (**NASA**, **Old Time Radio**, **Classic Films**, **MS-DOS Games**).
+* **Custom Sort Orders**: Sort results by Most Downloaded (`downloads desc`), Newest First (`date desc`), Oldest First (`date asc`), or Title (`title asc`).
+* **Favorites & Bookmarks System**: Save your favorite items locally to view anytime in the **Favorites** tab.
+* **In-App Audio Streaming**: Play and preview MP3/Audio files directly within the item detail bottom sheet.
+* **Infinite Pagination & Swipe-to-Refresh**: Smooth scrolling with automatic next-page loading and pull-to-refresh capabilities.
+* **Item Metadata & File Explorer**: Inspect detailed item descriptions, view/download metrics, file hashes, and explore all original/derived file formats.
+* **Native File Downloading**: Queue direct downloads into Android's system `DownloadManager` with notification progress updates.
+* **Wayback Machine Checker**: Verify historical web snapshot availability, timestamps, and open archived versions instantly in-browser.
+* **Live Network Monitor**: Offline warning banner alerting users when network connection drops.
+* **Dedicated About & Developer Info**: Interactive modal detailing the developer profile, GitHub repository, and an educational background on the Internet Archive.
+* **One-Tap Share**: Share items and archive links via native Android Share Chooser (`Intent.ACTION_SEND`).
+* **Play Store & R8 Ready**: Fully optimized with ProGuard keep rules and `@Keep` annotations to prevent R8 serialization issues in release builds.
 
 ---
 
-## 🛠️ Tech Stack & Architecture
+## Tech Stack & Architecture
 
 Built following Modern Android Development (MAD) best practices:
 
@@ -48,7 +48,7 @@ Built following Modern Android Development (MAD) best practices:
 
 ---
 
-## 📂 Project Structure
+## Project Structure
 
 ```
 Arkiv/
@@ -82,7 +82,7 @@ Arkiv/
 
 ---
 
-## 👨‍💻 About the Developer
+## About the Developer
 
 Developed by **Shashank** ([@ShashankS1011](https://github.com/ShashankS1011)).
 
@@ -90,13 +90,13 @@ Developed by **Shashank** ([@ShashankS1011](https://github.com/ShashankS1011)).
 
 ---
 
-## 🏛️ What is the Internet Archive?
+## What is the Internet Archive?
 
 The **Internet Archive** is a 501(c)(3) non-profit digital library founded in 1996 by Brewster Kahle with the mission to provide *"Universal Access to All Knowledge"*. It provides free public access to collections of digitized materials, including over 40 million books and texts, 11 million movies, 14 million audio recordings, and over 860 billion web pages via the **Wayback Machine**.
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 * **Android Studio**: Ladybug / 2024.2+ or Android Studio Meerkat/2026+
@@ -121,7 +121,7 @@ The **Internet Archive** is a 501(c)(3) non-profit digital library founded in 19
 
 ---
 
-## 📜 License
+## License
 
 ```text
 Copyright 2025 Shashank (ShashankS1011)

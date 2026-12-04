@@ -5,7 +5,7 @@
     <!-- Tabs -->
     <string name="tab_search">Search Archive</string>
     <string name="tab_wayback">Wayback Machine</string>
-    <string name="tab_favorites">Favorites ❤️</string>
+    <string name="tab_favorites">Favorites</string>
 
     <!-- Search Section -->
     <string name="search_hint">Search books, movies, audio, software&#8230;</string>
@@ -53,7 +53,7 @@
 
     <!-- About Me & App Info -->
     <string name="about_dev_header">About the Developer</string>
-    <string name="about_dev_bio">Created with ❤️ by Shashank (@ShashankS1011). Built as an open-source, production-grade Android client for exploring universal human knowledge on archive.org.</string>
+    <string name="about_dev_bio">Created by Shashank (@ShashankS1011). Built as an open-source, production-grade Android client for exploring universal human knowledge on archive.org.</string>
     <string name="about_btn_github">GitHub Repository</string>
     <string name="about_archive_header">What is the Internet Archive?</string>
     <string name="about_archive_description">The Internet Archive is a 501&#169;3 non-profit digital library founded in 1996 with the mission to provide "Universal Access to All Knowledge". It provides free public access to collections of digitized materials, including over 40 million books, 11 million movies, 14 million audio files, and over 860 billion web pages via the Wayback Machine.</string>
@@ -79,7 +79,7 @@
     <string name="toast_enter_url">Please enter a valid URL</string>
     <string name="toast_unable_open_url">Unable to open link: %1$s</string>
     <string name="toast_download_started">Download started: %1$s</string>
-    <string name="toast_added_favorites">Added to Favorites ❤️</string>
+    <string name="toast_added_favorites">Added to Favorites</string>
     <string name="toast_removed_favorites">Removed from Favorites</string>
     <string name="toast_copied_clipboard">Copied link to clipboard!</string>
     <string name="offline_warning">No Internet Connection. Showing offline / cached data.</string>
