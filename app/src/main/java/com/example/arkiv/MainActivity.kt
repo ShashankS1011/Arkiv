@@ -238,6 +238,7 @@ class MainActivity : AppCompatActivity() {
                         binding.layoutSearchSection.visibility = View.VISIBLE
                         binding.layoutWaybackSection.visibility = View.GONE
                         binding.tilSearch.visibility = View.VISIBLE
+                        binding.tilSearch.hint = getString(R.string.search_hint)
                     }
                     R.id.btnTabWayback -> {
                         isFavoritesTabActive = false
@@ -248,17 +249,33 @@ class MainActivity : AppCompatActivity() {
                         isFavoritesTabActive = true
                         binding.layoutSearchSection.visibility = View.VISIBLE
                         binding.layoutWaybackSection.visibility = View.GONE
-                        binding.tilSearch.visibility = View.GONE
-                        showFavoritesList()
+                        binding.tilSearch.visibility = View.VISIBLE
+                        binding.tilSearch.hint = "Filter saved favorites..."
+                        showFavoritesList(binding.etSearch.text?.toString())
                     }
                 }
             }
         }
 
+        binding.etSearch.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                if (isFavoritesTabActive) {
+                    showFavoritesList(s?.toString())
+                }
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
+
         // Search Input Listener
         binding.etSearch.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                performSearch()
+                if (isFavoritesTabActive) {
+                    showFavoritesList(binding.etSearch.text?.toString())
+                    hideKeyboard()
+                } else {
+                    performSearch()
+                }
                 true
             } else {
                 false
@@ -368,20 +385,36 @@ class MainActivity : AppCompatActivity() {
         binding.etSearch.setAdapter(adapter)
     }
 
-    private fun showFavoritesList() {
-        val favorites = favoritesManager.getFavorites()
+    private fun showFavoritesList(filterQuery: String? = null) {
+        val allFavorites = favoritesManager.getFavorites()
         binding.pbSearchLoading.visibility = View.GONE
-        if (favorites.isEmpty()) {
+
+        val query = filterQuery?.trim()?.lowercase(Locale.US) ?: ""
+        val filtered = if (query.isNotBlank()) {
+            allFavorites.filter {
+                it.title.lowercase(Locale.US).contains(query) ||
+                it.creator.toString().lowercase(Locale.US).contains(query) ||
+                it.identifier.lowercase(Locale.US).contains(query)
+            }
+        } else {
+            allFavorites
+        }
+
+        if (filtered.isEmpty()) {
             binding.tvSearchStatus.visibility = View.VISIBLE
-            binding.tvSearchStatus.text = getString(R.string.search_no_favorites)
+            binding.tvSearchStatus.text = if (allFavorites.isEmpty()) {
+                getString(R.string.search_no_favorites)
+            } else {
+                "No matching favorites found"
+            }
             binding.rvSearchResults.visibility = View.GONE
             binding.tvResultsCount.visibility = View.GONE
         } else {
             binding.tvSearchStatus.visibility = View.GONE
             binding.rvSearchResults.visibility = View.VISIBLE
             binding.tvResultsCount.visibility = View.VISIBLE
-            binding.tvResultsCount.text = getString(R.string.search_results_count, favorites.size)
-            archiveAdapter.submitList(favorites)
+            binding.tvResultsCount.text = getString(R.string.search_results_count, filtered.size)
+            archiveAdapter.submitList(filtered)
         }
     }
 
