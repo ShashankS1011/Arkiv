@@ -44,10 +44,22 @@
             tools:text="Apollo 11 Flight Plan" />
 
         <ImageButton
+            android:id="@+id/btnShareItem"
+            style="?attr/actionButtonStyle"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginEnd="2dp"
+            android:contentDescription="@string/cd_share"
+            android:src="@drawable/ic_share"
+            app:tint="?attr/colorSecondary"
+            app:layout_constraintEnd_toStartOf="@id/btnFavorite"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageButton
             android:id="@+id/btnFavorite"
             style="?attr/actionButtonStyle"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:contentDescription="@string/cd_favorite"
             android:src="@drawable/ic_heart"
             app:tint="?attr/colorSecondary"

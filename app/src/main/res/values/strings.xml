@@ -100,4 +100,14 @@
     <string name="err_no_internet">No internet connection. Showing cached results.</string>
     <string name="err_timeout">Server request timed out. Please try again.</string>
     <string name="btn_explore_trending">Explore Popular Items</string>
+
+    <!-- Dialogs & Actions -->
+    <string name="cd_scroll_top">Scroll to Top</string>
+    <string name="dialog_clear_history_title">Clear Search History?</string>
+    <string name="dialog_clear_history_message">This will remove all saved search queries and Wayback URL history entries.</string>
+    <string name="dialog_clear_history_confirm">Clear All</string>
+    <string name="dialog_cancel">Cancel</string>
+    <string name="toast_favorites_exported">Favorites list summary exported to clipboard!</string>
+    <string name="btn_export_favorites">Export Favorites List</string>
+    <string name="metered_network_warning">Notice: You are using cellular data.</string>
 </resources>

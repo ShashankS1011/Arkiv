@@ -145,10 +145,18 @@ class MainActivity : AppCompatActivity() {
                 true
             }
             R.id.action_clear_history -> {
-                searchHistoryManager.clearHistory()
-                waybackHistoryManager.clearHistory()
-                updateSearchHistoryAdapter()
-                Toast.makeText(this, "Search history cleared", Toast.LENGTH_SHORT).show()
+                MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.dialog_clear_history_title)
+                    .setMessage(R.string.dialog_clear_history_message)
+                    .setPositiveButton(R.string.dialog_clear_history_confirm) { _, _ ->
+                        searchHistoryManager.clearHistory()
+                        waybackHistoryManager.clearHistory()
+                        updateSearchHistoryAdapter()
+                        updateWaybackHistoryChips()
+                        Toast.makeText(this, "Search history cleared", Toast.LENGTH_SHORT).show()
+                    }
+                    .setNegativeButton(R.string.dialog_cancel, null)
+                    .show()
                 true
             }
             else -> super.onOptionsItemSelected(item)
@@ -178,8 +186,15 @@ class MainActivity : AppCompatActivity() {
             },
             isFavoriteCheck = { identifier ->
                 favoritesManager.isFavorite(identifier)
+            },
+            onShareClick = { doc ->
+                shareUrl(doc.title, doc.archiveUrl)
             }
         )
+
+        binding.fabScrollToTop.setOnClickListener {
+            binding.rvSearchResults.smoothScrollToPosition(0)
+        }
 
         val layoutManager = LinearLayoutManager(this@MainActivity)
         binding.rvSearchResults.apply {
@@ -190,10 +205,11 @@ class MainActivity : AppCompatActivity() {
             addOnScrollListener(object : RecyclerView.OnScrollListener() {
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                     super.onScrolled(recyclerView, dx, dy)
+                    val pastVisibleItems = layoutManager.findFirstVisibleItemPosition()
+                    binding.fabScrollToTop.visibility = if (pastVisibleItems > 4) View.VISIBLE else View.GONE
                     if (dy > 0 && !isFavoritesTabActive) {
                         val visibleItemCount = layoutManager.childCount
                         val totalItemCount = layoutManager.itemCount
-                        val pastVisibleItems = layoutManager.findFirstVisibleItemPosition()
                         if ((visibleItemCount + pastVisibleItems) >= totalItemCount - 5) {
                             viewModel.loadNextPage()
                         }
@@ -329,6 +345,17 @@ class MainActivity : AppCompatActivity() {
                 setOnClickListener {
                     binding.etWaybackUrl.setText(url)
                     binding.btnCheckWayback.performClick()
+                }
+                setOnLongClickListener {
+                    val current = waybackHistoryManager.getHistory().toMutableList()
+                    current.remove(url)
+                    waybackHistoryManager.clearHistory()
+                    for (u in current.reversed()) {
+                        waybackHistoryManager.addUrl(u)
+                    }
+                    updateWaybackHistoryChips()
+                    Toast.makeText(context, "Removed from history", Toast.LENGTH_SHORT).show()
+                    true
                 }
             }
             binding.chipGroupWaybackHistory.addView(chip)

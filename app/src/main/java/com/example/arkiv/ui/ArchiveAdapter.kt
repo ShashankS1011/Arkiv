@@ -18,7 +18,8 @@ class ArchiveAdapter(
     private val onItemClick: (ArchiveItemDoc) -> Unit,
     private val onItemLongClick: (ArchiveItemDoc) -> Unit,
     private val onFavoriteClick: (ArchiveItemDoc) -> Unit,
-    private val isFavoriteCheck: (String) -> Boolean
+    private val isFavoriteCheck: (String) -> Boolean,
+    private val onShareClick: (ArchiveItemDoc) -> Unit = {}
 ) : ListAdapter<ArchiveItemDoc, ArchiveAdapter.ArchiveViewHolder>(DiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ArchiveViewHolder {
@@ -27,7 +28,7 @@ class ArchiveAdapter(
             parent,
             false
         )
-        return ArchiveViewHolder(binding, onItemClick, onItemLongClick, onFavoriteClick, isFavoriteCheck)
+        return ArchiveViewHolder(binding, onItemClick, onItemLongClick, onFavoriteClick, isFavoriteCheck, onShareClick)
     }
 
     override fun onBindViewHolder(holder: ArchiveViewHolder, position: Int) {
@@ -39,7 +40,8 @@ class ArchiveAdapter(
         private val onItemClick: (ArchiveItemDoc) -> Unit,
         private val onItemLongClick: (ArchiveItemDoc) -> Unit,
         private val onFavoriteClick: (ArchiveItemDoc) -> Unit,
-        private val isFavoriteCheck: (String) -> Boolean
+        private val isFavoriteCheck: (String) -> Boolean,
+        private val onShareClick: (ArchiveItemDoc) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(doc: ArchiveItemDoc) {
@@ -81,6 +83,10 @@ class ArchiveAdapter(
             } else {
                 binding.btnFavorite.setImageResource(R.drawable.ic_heart)
                 binding.btnFavorite.clearColorFilter()
+            }
+
+            binding.btnShareItem.setOnClickListener {
+                onShareClick(doc)
             }
 
             binding.btnFavorite.setOnClickListener {

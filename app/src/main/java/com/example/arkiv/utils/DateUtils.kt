@@ -63,4 +63,26 @@ object DateUtils {
             else -> number.toString()
         }
     }
+
+    fun getRelativeTimeString(timeInMillis: Long): String {
+        val now = System.currentTimeMillis()
+        val diff = now - timeInMillis
+        if (diff < 0) return "Just now"
+
+        val seconds = diff / 1000
+        val minutes = seconds / 60
+        val hours = minutes / 60
+        val days = hours / 24
+        val months = days / 30
+        val years = days / 365
+
+        return when {
+            years > 0 -> if (years == 1L) "1 year ago" else "$years years ago"
+            months > 0 -> if (months == 1L) "1 month ago" else "$months months ago"
+            days > 0 -> if (days == 1L) "1 day ago" else "$days days ago"
+            hours > 0 -> if (hours == 1L) "1 hour ago" else "$hours hours ago"
+            minutes > 0 -> if (minutes == 1L) "1 min ago" else "$minutes mins ago"
+            else -> "Just now"
+        }
+    }
 }
