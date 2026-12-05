@@ -12,6 +12,7 @@ class WaybackHistoryManager(context: Context) {
     private val gson = Gson()
     private val type = object : TypeToken<MutableList<String>>() {}.type
 
+    @Synchronized
     fun getHistory(): List<String> {
         val json = prefs.getString("wayback_history", null) ?: return emptyList()
         return try {
@@ -21,8 +22,9 @@ class WaybackHistoryManager(context: Context) {
         }
     }
 
+    @Synchronized
     fun addUrl(url: String) {
-        val trimmed = url.trim()
+        val trimmed = url.trim().replace("https://", "").replace("http://", "").trimEnd('/')
         if (trimmed.isBlank()) return
         val currentList = getHistory().toMutableList()
         currentList.remove(trimmed)
@@ -33,6 +35,7 @@ class WaybackHistoryManager(context: Context) {
         prefs.edit { putString("wayback_history", gson.toJson(currentList)) }
     }
 
+    @Synchronized
     fun clearHistory() {
         prefs.edit { remove("wayback_history") }
     }

@@ -65,6 +65,21 @@ object AudioPlayerManager {
         }
     }
 
+    fun togglePlayPause() {
+        val url = currentAudioUrl ?: return
+        val title = currentAudioTitle ?: ""
+        val player = mediaPlayer ?: return
+        try {
+            if (player.isPlaying) {
+                player.pause()
+                _playbackState.value = PlaybackState.Paused(url, title)
+            } else {
+                player.start()
+                _playbackState.value = PlaybackState.Playing(url, title)
+            }
+        } catch (_: Exception) {}
+    }
+
     fun stopAudio() {
         try {
             mediaPlayer?.stop()

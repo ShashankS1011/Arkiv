@@ -24,4 +24,9 @@
     </style>
 
     <style name="Theme.Arkiv" parent="Base.Theme.Arkiv" />
+
+    <style name="ThemeOverlay.Arkiv.Toolbar" parent="ThemeOverlay.Material3.ActionBar">
+        <item name="colorControlNormal">@color/on_primary_light</item>
+        <item name="actionMenuTextColor">@color/on_primary_light</item>
+    </style>
 </resources>

@@ -98,11 +98,24 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_main, menu)
+        val colorOnPrimary = com.google.android.material.color.MaterialColors.getColor(
+            binding.toolbar,
+            com.google.android.material.R.attr.colorOnPrimary
+        )
+        binding.toolbar.overflowIcon?.setTint(colorOnPrimary)
+        for (i in 0 until menu.size()) {
+            menu.getItem(i).icon?.setTint(colorOnPrimary)
+        }
         return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
+            R.id.sort_relevance -> {
+                viewModel.setSortOrder("score desc")
+                Toast.makeText(this, "Sorted by Relevance", Toast.LENGTH_SHORT).show()
+                true
+            }
             R.id.sort_downloads -> {
                 viewModel.setSortOrder("downloads desc")
                 Toast.makeText(this, "Sorted by Most Downloaded", Toast.LENGTH_SHORT).show()
@@ -402,17 +415,22 @@ class MainActivity : AppCompatActivity() {
         binding.btnCloseAudioPlayer.setOnClickListener {
             AudioPlayerManager.stopAudio()
         }
+        binding.btnPlayPauseAudioPlayer.setOnClickListener {
+            AudioPlayerManager.togglePlayPause()
+        }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 AudioPlayerManager.playbackState.collect { state ->
                     when (state) {
                         is PlaybackState.Playing -> {
                             binding.cardAudioPlayerBar.visibility = View.VISIBLE
-                            binding.tvAudioPlayerTitle.text = "▶ ${state.title}"
+                            binding.tvAudioPlayerTitle.text = state.title
+                            binding.btnPlayPauseAudioPlayer.setImageResource(R.drawable.ic_audio)
                         }
                         is PlaybackState.Paused -> {
                             binding.cardAudioPlayerBar.visibility = View.VISIBLE
-                            binding.tvAudioPlayerTitle.text = "⏸ ${state.title}"
+                            binding.tvAudioPlayerTitle.text = state.title
+                            binding.btnPlayPauseAudioPlayer.setImageResource(R.drawable.ic_search)
                         }
                         else -> {
                             binding.cardAudioPlayerBar.visibility = View.GONE
@@ -421,6 +439,11 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        AudioPlayerManager.stopAudio()
     }
 
     private fun handleSearchUiState(state: SearchUiState) {
@@ -683,6 +706,16 @@ class MainActivity : AppCompatActivity() {
 
                             if (metadata?.description != null) {
                                 dialogBinding.tvDetailDescription.text = metadata.description
+                            }
+
+                            if (!metadata?.licenseUrl.isNullOrBlank()) {
+                                dialogBinding.chipLicense.visibility = View.VISIBLE
+                                dialogBinding.chipLicense.text = "License Info"
+                                dialogBinding.chipLicense.setOnClickListener {
+                                    openInBrowser(metadata.licenseUrl)
+                                }
+                            } else {
+                                dialogBinding.chipLicense.visibility = View.GONE
                             }
 
                             filesAdapter.submitList(allFiles)

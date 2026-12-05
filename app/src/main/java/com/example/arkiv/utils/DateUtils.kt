@@ -10,23 +10,23 @@ object DateUtils {
         if (rawTimestamp.isNullOrBlank()) return "Unknown Date"
         return try {
             val utcTz = TimeZone.getTimeZone("UTC")
-            val inputFormat = SimpleDateFormat("yyyyMMddHHmmss", Locale.US).apply {
-                timeZone = utcTz
+            if (rawTimestamp.length == 14) {
+                val inputFormat = SimpleDateFormat("yyyyMMddHHmmss", Locale.US).apply {
+                    timeZone = utcTz
+                }
+                val outputFormat = SimpleDateFormat("MMM d, yyyy 'at' HH:mm 'UTC'", Locale.US).apply {
+                    timeZone = utcTz
+                }
+                val date = inputFormat.parse(rawTimestamp)
+                if (date != null) return outputFormat.format(date)
             }
-            val outputFormat = SimpleDateFormat("MMM d, yyyy 'at' HH:mm 'UTC'", Locale.US).apply {
-                timeZone = utcTz
-            }
-            val date = inputFormat.parse(rawTimestamp)
-            if (date != null) {
-                outputFormat.format(date)
-            } else if (rawTimestamp.length >= 8) {
+            if (rawTimestamp.length >= 8) {
                 val shortFormat = SimpleDateFormat("yyyyMMdd", Locale.US).apply { timeZone = utcTz }
                 val shortOutput = SimpleDateFormat("MMM d, yyyy", Locale.US).apply { timeZone = utcTz }
                 val d = shortFormat.parse(rawTimestamp.substring(0, 8))
-                if (d != null) shortOutput.format(d) else rawTimestamp
-            } else {
-                rawTimestamp
+                if (d != null) return shortOutput.format(d)
             }
+            rawTimestamp
         } catch (_: Exception) {
             rawTimestamp
         }

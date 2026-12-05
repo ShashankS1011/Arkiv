@@ -12,6 +12,7 @@ class SearchHistoryManager(context: Context) {
     private val gson = Gson()
     private val type = object : TypeToken<MutableList<String>>() {}.type
 
+    @Synchronized
     fun getHistory(): List<String> {
         val json = prefs.getString("history_queries", null) ?: return emptyList()
         return try {
@@ -21,6 +22,7 @@ class SearchHistoryManager(context: Context) {
         }
     }
 
+    @Synchronized
     fun addQuery(query: String) {
         val trimmed = query.trim()
         if (trimmed.isBlank()) return
@@ -33,6 +35,7 @@ class SearchHistoryManager(context: Context) {
         prefs.edit { putString("history_queries", gson.toJson(currentList)) }
     }
 
+    @Synchronized
     fun clearHistory() {
         prefs.edit { remove("history_queries") }
     }

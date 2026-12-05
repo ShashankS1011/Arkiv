@@ -12,6 +12,7 @@ class FavoritesManager(context: Context) {
     private val gson = Gson()
     private val type = object : TypeToken<MutableList<ArchiveItemDoc>>() {}.type
 
+    @Synchronized
     fun getFavorites(): List<ArchiveItemDoc> {
         val json = prefs.getString("favorite_items", null) ?: return emptyList()
         return try {
@@ -21,10 +22,12 @@ class FavoritesManager(context: Context) {
         }
     }
 
+    @Synchronized
     fun isFavorite(identifier: String): Boolean {
         return getFavorites().any { it.identifier == identifier }
     }
 
+    @Synchronized
     fun toggleFavorite(doc: ArchiveItemDoc): Boolean {
         val currentList = getFavorites().toMutableList()
         val index = currentList.indexOfFirst { it.identifier == doc.identifier }

@@ -36,6 +36,16 @@ object RetrofitClient {
                     .build()
                 chain.proceed(request)
             }
+            .addNetworkInterceptor { chain ->
+                val response = chain.proceed(chain.request())
+                val cacheControl = okhttp3.CacheControl.Builder()
+                    .maxAge(10, TimeUnit.MINUTES)
+                    .build()
+                response.newBuilder()
+                    .header("Cache-Control", cacheControl.toString())
+                    .removeHeader("Pragma")
+                    .build()
+            }
             .retryOnConnectionFailure(true)
             .connectionPool(ConnectionPool(5, 5, TimeUnit.MINUTES))
             .connectTimeout(30, TimeUnit.SECONDS)

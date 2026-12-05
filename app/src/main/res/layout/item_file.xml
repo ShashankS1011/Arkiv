@@ -55,6 +55,15 @@
         android:src="@drawable/ic_audio" />
 
     <ImageButton
+        android:id="@+id/btnCopyFileLink"
+        style="?attr/actionButtonStyle"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:contentDescription="@string/cd_copy_file_link"
+        app:tint="?attr/colorPrimary"
+        android:src="@drawable/ic_copy" />
+
+    <ImageButton
         android:id="@+id/btnDownloadFile"
         style="?attr/actionButtonStyle"
         android:layout_width="40dp"

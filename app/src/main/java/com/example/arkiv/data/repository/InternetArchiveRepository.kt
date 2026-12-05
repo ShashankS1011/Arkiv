@@ -37,7 +37,7 @@ class InternetArchiveRepository(
                 Result.failure(Exception("HTTP Error ${response.code()}: ${response.message()}"))
             }
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.failure(mapException(e))
         }
     }
 
@@ -53,7 +53,7 @@ class InternetArchiveRepository(
                 Result.failure(Exception("HTTP Error ${response.code()}: ${response.message()}"))
             }
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.failure(mapException(e))
         }
     }
 
@@ -69,7 +69,7 @@ class InternetArchiveRepository(
                 Result.failure(Exception("HTTP Error ${response.code()}: ${response.message()}"))
             }
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.failure(mapException(e))
         }
     }
 
@@ -85,7 +85,15 @@ class InternetArchiveRepository(
                 Result.failure(Exception("HTTP Error ${response.code()}: ${response.message()}"))
             }
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.failure(mapException(e))
+        }
+    }
+
+    private fun mapException(e: Exception): Exception {
+        return when (e) {
+            is java.net.UnknownHostException -> Exception("No internet connection. Please check your network and try again.")
+            is java.net.SocketTimeoutException -> Exception("Server connection timed out. Please try again.")
+            else -> e
         }
     }
 }

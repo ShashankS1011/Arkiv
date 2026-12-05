@@ -61,6 +61,9 @@ class FilesAdapter(
                 binding.btnStreamAudio.visibility = View.GONE
             }
 
+            binding.btnCopyFileLink.setOnClickListener {
+                onFileLongClick(file)
+            }
             binding.btnDownloadFile.setOnClickListener {
                 onDownloadClick(file)
             }

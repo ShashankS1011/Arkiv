@@ -29,6 +29,7 @@
     <string name="filter_audio">Audio</string>
     <string name="filter_software">Software</string>
 
+    <string name="sort_relevance">Relevance</string>
     <string name="sort_downloads">Most Downloaded</string>
     <string name="sort_newest">Newest First</string>
     <string name="sort_oldest">Oldest First</string>
@@ -78,6 +79,9 @@
     <string name="cd_share">Share Item</string>
     <string name="cd_favorite">Toggle Favorite</string>
     <string name="cd_play">Play Audio Stream</string>
+    <string name="cd_play_pause">Play or Pause Audio</string>
+    <string name="cd_clear">Close Player</string>
+    <string name="cd_copy_file_link">Copy File Download Link</string>
     <string name="cd_copy_id">Copy Archive Identifier</string>
     <string name="cd_copy_summary">Copy Plain Text Summary</string>
 
@@ -91,5 +95,9 @@
     <string name="toast_copied_clipboard">Copied link to clipboard!</string>
     <string name="toast_id_copied">Archive identifier copied to clipboard!</string>
     <string name="toast_summary_copied">Plain text metadata summary copied to clipboard!</string>
+    <string name="toast_file_link_copied">File download link copied to clipboard!</string>
     <string name="offline_warning">No Internet Connection. Showing offline / cached data.</string>
+    <string name="err_no_internet">No internet connection. Showing cached results.</string>
+    <string name="err_timeout">Server request timed out. Please try again.</string>
+    <string name="btn_explore_trending">Explore Popular Items</string>
 </resources>

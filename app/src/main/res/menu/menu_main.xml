@@ -9,6 +9,9 @@
         app:showAsAction="ifRoom">
         <menu>
             <item
+                android:id="@+id/sort_relevance"
+                android:title="@string/sort_relevance" />
+            <item
                 android:id="@+id/sort_downloads"
                 android:title="@string/sort_downloads" />
             <item
