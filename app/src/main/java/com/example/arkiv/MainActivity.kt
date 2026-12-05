@@ -858,7 +858,15 @@ class MainActivity : AppCompatActivity() {
 
     private fun openInBrowser(url: String) {
         try {
+            val primaryColor = com.google.android.material.color.MaterialColors.getColor(
+                binding.root,
+                androidx.appcompat.R.attr.colorPrimary
+            )
+            val customTabColorScheme = androidx.browser.customtabs.CustomTabColorSchemeParams.Builder()
+                .setToolbarColor(primaryColor)
+                .build()
             val customTabsIntent = CustomTabsIntent.Builder()
+                .setDefaultColorSchemeParams(customTabColorScheme)
                 .setShowTitle(true)
                 .build()
             customTabsIntent.launchUrl(this, url.toUri())
