@@ -34,4 +34,11 @@ class MainViewModelTest {
         val filteredQuery = method.invoke(viewModel, "nasa", "movies") as String
         assertEquals("(nasa) AND mediatype:(movies)", filteredQuery)
     }
+
+    @Test
+    fun testClearSearchErrorResetsIdleState() {
+        val viewModel = MainViewModel()
+        viewModel.clearSearchError()
+        assertEquals(SearchUiState.Idle, viewModel.searchState.value)
+    }
 }

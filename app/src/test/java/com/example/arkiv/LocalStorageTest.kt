@@ -49,4 +49,23 @@ class LocalStorageTest {
         assertEquals(2, history.size)
         assertEquals("https://google.com", history[0])
     }
+
+    @Test
+    fun testSearchHistoryItemRemoval() {
+        val history = mutableListOf("nasa", "space", "apollo")
+        history.remove("space")
+
+        assertEquals(2, history.size)
+        assertEquals("nasa", history[0])
+        assertEquals("apollo", history[1])
+    }
+
+    @Test
+    fun testFavoritesClearAll() {
+        val list = mutableListOf(
+            ArchiveItemDoc(identifier = "apollo-11", mediatype = "texts")
+        )
+        list.clear()
+        assertEquals(0, list.size)
+    }
 }

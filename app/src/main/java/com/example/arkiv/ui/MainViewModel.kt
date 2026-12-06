@@ -127,6 +127,12 @@ class MainViewModel(
         }
     }
 
+    fun clearSearchError() {
+        if (_searchState.value is SearchUiState.Error) {
+            _searchState.value = SearchUiState.Idle
+        }
+    }
+
     fun refresh() {
         if (currentRawQuery.isNotBlank()) {
             search(currentRawQuery, currentMediatype, sortOrder = currentSortOrder, isRefresh = true)

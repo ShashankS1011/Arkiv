@@ -36,6 +36,15 @@ class SearchHistoryManager(context: Context) {
     }
 
     @Synchronized
+    fun removeQuery(query: String) {
+        val trimmed = query.trim()
+        val currentList = getHistory().toMutableList()
+        if (currentList.remove(trimmed)) {
+            prefs.edit { putString("history_queries", gson.toJson(currentList)) }
+        }
+    }
+
+    @Synchronized
     fun clearHistory() {
         prefs.edit { remove("history_queries") }
     }

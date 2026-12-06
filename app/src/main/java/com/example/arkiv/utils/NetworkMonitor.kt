@@ -8,6 +8,7 @@ import android.net.NetworkRequest
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 class NetworkMonitor(context: Context) {
 
@@ -44,5 +45,5 @@ class NetworkMonitor(context: Context) {
                 connectivityManager.unregisterNetworkCallback(callback)
             } catch (_: Exception) {}
         }
-    }
+    }.distinctUntilChanged()
 }

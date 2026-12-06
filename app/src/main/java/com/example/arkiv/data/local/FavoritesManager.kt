@@ -44,4 +44,9 @@ class FavoritesManager(context: Context) {
         prefs.edit().putString("favorite_items", gson.toJson(currentList)).apply()
         return isNowFavorite
     }
+
+    @Synchronized
+    fun clearFavorites() {
+        prefs.edit().remove("favorite_items").apply()
+    }
 }

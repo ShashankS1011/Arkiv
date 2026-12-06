@@ -9,8 +9,12 @@ class ThemeManager(context: Context) {
 
     private val prefs: SharedPreferences = context.getSharedPreferences("arkiv_theme_prefs", Context.MODE_PRIVATE)
 
+    fun getSavedNightMode(): Int {
+        return prefs.getInt("night_mode", AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+    }
+
     fun applySavedTheme() {
-        val mode = prefs.getInt("night_mode", AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+        val mode = getSavedNightMode()
         AppCompatDelegate.setDefaultNightMode(mode)
     }
 
