@@ -68,6 +68,18 @@ class MainActivity : AppCompatActivity() {
     private var isFavoritesTabActive: Boolean = false
     private var wasOffline: Boolean = false
 
+    private val speechLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val spokenText = result.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+            if (!spokenText.isNullOrBlank()) {
+                binding.etSearch.setText(spokenText)
+                performSearch()
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -94,6 +106,24 @@ class MainActivity : AppCompatActivity() {
         observeViewModel()
         observeNetwork()
         observeAudioPlayer()
+        handleDeepLink(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleDeepLink(intent)
+    }
+
+    private fun handleDeepLink(intent: Intent?) {
+        val uri = intent?.data ?: return
+        if (intent.action == Intent.ACTION_VIEW && uri.host == "archive.org" && uri.path?.startsWith("/details/") == true) {
+            val identifier = uri.lastPathSegment
+            if (!identifier.isNullOrBlank()) {
+                binding.etSearch.setText(identifier)
+                performSearch()
+            }
+        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -166,6 +196,18 @@ class MainActivity : AppCompatActivity() {
     private fun setupUI() {
         updateSearchHistoryAdapter()
         updateWaybackHistoryChips()
+
+        binding.tilSearch.setStartIconOnClickListener {
+            try {
+                val intent = Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                    putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "Speak search query")
+                }
+                speechLauncher.launch(intent)
+            } catch (_: Exception) {
+                Toast.makeText(this, "Voice search unavailable on this device", Toast.LENGTH_SHORT).show()
+            }
+        }
 
         // Setup Search RecyclerView
         archiveAdapter = ArchiveAdapter(

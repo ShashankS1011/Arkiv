@@ -56,4 +56,13 @@ interface InternetArchiveApiService {
     suspend fun getItemViews(
         @Path("identifier") identifier: String
     ): Response<ItemViewsResponse>
+
+    /**
+     * Wayback Machine Save Page Now API
+     * https://web.archive.org/save/{url}
+     */
+    @retrofit2.http.POST("https://web.archive.org/save/{url}")
+    suspend fun savePageNow(
+        @Path("url") url: String
+    ): Response<okhttp3.ResponseBody>
 }

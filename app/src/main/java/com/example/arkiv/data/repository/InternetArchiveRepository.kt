@@ -89,6 +89,22 @@ class InternetArchiveRepository(
         }
     }
 
+    /**
+     * Submit a webpage URL to Wayback Machine Save Page Now service.
+     */
+    suspend fun savePageNow(url: String): Result<Boolean> = withContext(Dispatchers.IO) {
+        try {
+            val response = apiService.savePageNow(url)
+            if (response.isSuccessful) {
+                Result.success(true)
+            } else {
+                Result.failure(Exception("Save Page Error ${response.code()}: ${response.message()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(mapException(e))
+        }
+    }
+
     private fun mapException(e: Exception): Exception {
         return when (e) {
             is java.net.UnknownHostException -> Exception("No internet connection. Please check your network and try again.")

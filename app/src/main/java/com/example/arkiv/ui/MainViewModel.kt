@@ -171,6 +171,19 @@ class MainViewModel(
         }
     }
 
+    fun savePageToWayback(url: String, onResult: (Boolean, String?) -> Unit) {
+        viewModelScope.launch {
+            repository.savePageNow(url).fold(
+                onSuccess = {
+                    onResult(true, null)
+                },
+                onFailure = { error ->
+                    onResult(false, error.localizedMessage)
+                }
+            )
+        }
+    }
+
     private fun buildSearchQuery(query: String, mediatypeFilter: String?): String {
         return if (!mediatypeFilter.isNullOrBlank()) {
             "($query) AND mediatype:($mediatypeFilter)"
