@@ -28,33 +28,36 @@
         android:textColor="?android:attr/textColorSecondary"
         tools:text="Creator: NASA" />
 
-    <LinearLayout
-        android:layout_width="wrap_content"
+    <HorizontalScrollView
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal">
+        android:scrollbars="none"
+        android:layout_marginTop="4dp">
 
-        <com.google.android.material.chip.Chip
-            android:id="@+id/chipCollection"
-            style="@style/Widget.Material3.Chip.Suggestion"
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:visibility="gone"
-            app:chipIcon="@drawable/ic_filter"
-            tools:text="Collection: nasa" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <com.google.android.material.chip.Chip
-            android:id="@+id/chipLicense"
-            style="@style/Widget.Material3.Chip.Suggestion"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:layout_marginStart="6dp"
-            android:visibility="gone"
-            app:chipIcon="@drawable/ic_info"
-            tools:text="Public Domain" />
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupCollections"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:singleLine="true" />
 
-    </LinearLayout>
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipLicense"
+                style="@style/Widget.Material3.Chip.Suggestion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:visibility="gone"
+                app:chipIcon="@drawable/ic_info"
+                tools:text="Public Domain" />
+
+        </LinearLayout>
+    </HorizontalScrollView>
 
     <TextView
         android:id="@+id/tvDetailStats"
@@ -107,7 +110,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
             android:contentDescription="@string/btn_ai_summary"
-            app:icon="@drawable/ic_info" />
+            app:icon="@drawable/ic_theme" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnShareArchive"
@@ -234,10 +237,21 @@
         android:layout_marginTop="12dp"
         android:visibility="gone" />
 
+    <TextView
+        android:id="@+id/tvNoFilesStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center"
+        android:text="No files matching criteria"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="?android:attr/textColorSecondary"
+        android:visibility="gone" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvFiles"
         android:layout_width="match_parent"
-        android:layout_height="180dp"
+        android:layout_height="220dp"
         android:layout_marginTop="8dp"
         tools:listitem="@layout/item_file" />
 

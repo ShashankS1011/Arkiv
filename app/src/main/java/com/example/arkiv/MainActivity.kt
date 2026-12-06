@@ -770,16 +770,21 @@ class MainActivity : AppCompatActivity() {
         dialogBinding.tvDetailCreator.text = doc.creator?.let { "Creator: $it" } ?: "ID: ${doc.identifier}"
         dialogBinding.tvDetailDescription.text = doc.description ?: getString(R.string.detail_no_description)
 
+        dialogBinding.chipGroupCollections.removeAllViews()
         if (doc.rawCollection != null) {
-            val collectionStr = doc.rawCollection.toString().replace("\"", "").replace("[", "").replace("]", "")
-            if (collectionStr.isNotBlank()) {
-                dialogBinding.chipCollection.visibility = View.VISIBLE
-                dialogBinding.chipCollection.text = "Collection: $collectionStr"
-                dialogBinding.chipCollection.setOnClickListener {
-                    dialog.dismiss()
-                    binding.etSearch.setText("collection:($collectionStr)")
-                    performSearch()
+            val rawStr = doc.rawCollection.toString().replace("\"", "").replace("[", "").replace("]", "")
+            val collections = rawStr.split(",").map { it.trim() }.filter { it.isNotBlank() }
+            for (colName in collections) {
+                val chip = com.google.android.material.chip.Chip(this).apply {
+                    text = "Collection: $colName"
+                    setChipIconResource(R.drawable.ic_filter)
+                    setOnClickListener {
+                        dialog.dismiss()
+                        binding.etSearch.setText("collection:($colName)")
+                        performSearch()
+                    }
                 }
+                dialogBinding.chipGroupCollections.addView(chip)
             }
         }
 
@@ -853,6 +858,17 @@ class MainActivity : AppCompatActivity() {
             adapter = filesAdapter
         }
 
+        fun updateFilesDisplay(list: List<FileMetadata>) {
+            if (list.isEmpty()) {
+                dialogBinding.tvNoFilesStatus.visibility = View.VISIBLE
+                dialogBinding.rvFiles.visibility = View.GONE
+            } else {
+                dialogBinding.tvNoFilesStatus.visibility = View.GONE
+                dialogBinding.rvFiles.visibility = View.VISIBLE
+                filesAdapter.submitList(list)
+            }
+        }
+
         dialogBinding.chipGroupFileFormatFilter.setOnCheckedStateChangeListener { _, checkedIds ->
             val filterFmt = when (checkedIds.firstOrNull()) {
                 R.id.chipFilePdf -> "pdf"
@@ -861,13 +877,13 @@ class MainActivity : AppCompatActivity() {
                 else -> null
             }
             if (filterFmt == null) {
-                filesAdapter.submitList(allFiles)
+                updateFilesDisplay(allFiles)
             } else {
                 val filtered = allFiles.filter {
                     (it.format ?: it.name).lowercase(Locale.US).contains(filterFmt) ||
                     (it.format ?: it.name).lowercase(Locale.US).contains("vbr")
                 }
-                filesAdapter.submitList(filtered)
+                updateFilesDisplay(filtered)
             }
         }
 
@@ -876,13 +892,13 @@ class MainActivity : AppCompatActivity() {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 val query = s?.toString()?.trim()?.lowercase(Locale.US) ?: ""
                 if (query.isEmpty()) {
-                    filesAdapter.submitList(allFiles)
+                    updateFilesDisplay(allFiles)
                 } else {
                     val filtered = allFiles.filter {
                         (it.title ?: it.name).lowercase(Locale.US).contains(query) ||
                         (it.format ?: "").lowercase(Locale.US).contains(query)
                     }
-                    filesAdapter.submitList(filtered)
+                    updateFilesDisplay(filtered)
                 }
             }
             override fun afterTextChanged(s: Editable?) {}
@@ -946,7 +962,7 @@ class MainActivity : AppCompatActivity() {
                                 dialogBinding.chipLicense.visibility = View.GONE
                             }
 
-                            filesAdapter.submitList(allFiles)
+                            updateFilesDisplay(allFiles)
                         }
                         is ItemDetailUiState.Error -> {
                             dialogBinding.pbFilesLoading.visibility = View.GONE
