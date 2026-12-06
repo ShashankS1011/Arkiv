@@ -195,6 +195,15 @@
                     android:layout_marginStart="4dp"
                     android:text="@string/preset_msdos" />
 
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipTodayInHistory"
+                    style="@style/Widget.Material3.Chip.Suggestion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:text="@string/btn_today_in_history"
+                    app:chipIcon="@drawable/ic_info" />
+
             </LinearLayout>
         </HorizontalScrollView>
 

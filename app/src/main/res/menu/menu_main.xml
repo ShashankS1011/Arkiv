@@ -43,4 +43,14 @@
         android:title="@string/menu_clear_history"
         app:showAsAction="never" />
 
+    <item
+        android:id="@+id/action_export_backup"
+        android:title="@string/menu_export_backup"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_import_backup"
+        android:title="@string/menu_import_backup"
+        app:showAsAction="never" />
+
 </menu>

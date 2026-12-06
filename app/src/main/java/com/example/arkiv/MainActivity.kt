@@ -189,6 +189,26 @@ class MainActivity : AppCompatActivity() {
                     .show()
                 true
             }
+            R.id.action_export_backup -> {
+                val backupManager = com.example.arkiv.data.local.DataBackupManager(favoritesManager, searchHistoryManager)
+                val json = backupManager.createBackupJson()
+                copyToClipboard("Arkiv Collection Backup", json)
+                Toast.makeText(this, "Collection backup copied to clipboard", Toast.LENGTH_SHORT).show()
+                true
+            }
+            R.id.action_import_backup -> {
+                val clipboard = getSystemService(CLIPBOARD_SERVICE) as? ClipboardManager
+                val json = clipboard?.primaryClip?.getItemAt(0)?.text?.toString() ?: ""
+                val backupManager = com.example.arkiv.data.local.DataBackupManager(favoritesManager, searchHistoryManager)
+                val success = backupManager.restoreBackupJson(json)
+                val msg = if (success) "Collection backup restored successfully" else "Invalid backup JSON in clipboard"
+                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                if (success) {
+                    updateSearchHistoryAdapter()
+                    if (isFavoritesTabActive) showFavoritesList()
+                }
+                true
+            }
             else -> super.onOptionsItemSelected(item)
         }
     }
@@ -353,6 +373,11 @@ class MainActivity : AppCompatActivity() {
         }
         binding.chipPresetMsdos.setOnClickListener {
             binding.etSearch.setText(R.string.preset_msdos)
+            performSearch()
+        }
+        binding.chipTodayInHistory.setOnClickListener {
+            val query = com.example.arkiv.utils.TodayInHistoryHelper.buildTodayInHistoryQuery()
+            binding.etSearch.setText(query)
             performSearch()
         }
 
@@ -682,6 +707,20 @@ class MainActivity : AppCompatActivity() {
                     dialogBinding.btnToggleDescription.text = getString(R.string.action_read_more)
                 }
             }
+        }
+
+        dialogBinding.btnAiSummary.setOnClickListener {
+            val description = doc.description ?: getString(R.string.detail_no_description)
+            val summary = com.example.arkiv.utils.AiSummarizerHelper.generateSummary(description)
+            MaterialAlertDialogBuilder(this)
+                .setTitle("AI Summary Insights")
+                .setMessage(summary)
+                .setPositiveButton("Copy Summary") { _, _ ->
+                    copyToClipboard("AI Summary", summary)
+                    Toast.makeText(this, "Summary copied to clipboard", Toast.LENGTH_SHORT).show()
+                }
+                .setNegativeButton("Close", null)
+                .show()
         }
 
         dialogBinding.btnOpenArchive.setOnClickListener {
