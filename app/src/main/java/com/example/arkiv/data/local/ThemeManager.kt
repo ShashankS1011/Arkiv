@@ -28,4 +28,8 @@ class ThemeManager(context: Context) {
         AppCompatDelegate.setDefaultNightMode(newMode)
         return newMode
     }
+
+    fun isDynamicColorSupported(): Boolean {
+        return android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+    }
 }
