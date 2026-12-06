@@ -209,6 +209,23 @@ class MainActivity : AppCompatActivity() {
                 }
                 true
             }
+            R.id.action_offline_library -> {
+                val offlineManager = com.example.arkiv.data.local.OfflineStorageManager(this)
+                val files = offlineManager.getDownloadedFiles()
+                val totalBytes = offlineManager.getUsedStorageBytes()
+                val sizeMb = totalBytes / (1024.0 * 1024.0)
+                val itemsSummary = if (files.isEmpty()) {
+                    "No downloaded archive files found in downloads directory."
+                } else {
+                    files.joinToString("\n• ") { "${it.name} (${String.format(Locale.US, "%.1f MB", it.sizeBytes / (1024.0 * 1024.0))})" }.let { "Total Usage: ${String.format(Locale.US, "%.1f MB", sizeMb)}\n\n• $it" }
+                }
+                MaterialAlertDialogBuilder(this)
+                    .setTitle("Offline Library Explorer")
+                    .setMessage(itemsSummary)
+                    .setPositiveButton("Close", null)
+                    .show()
+                true
+            }
             else -> super.onOptionsItemSelected(item)
         }
     }

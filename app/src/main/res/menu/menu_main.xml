@@ -53,4 +53,9 @@
         android:title="@string/menu_import_backup"
         app:showAsAction="never" />
 
+    <item
+        android:id="@+id/action_offline_library"
+        android:title="@string/menu_offline_library"
+        app:showAsAction="never" />
+
 </menu>

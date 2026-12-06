@@ -73,6 +73,7 @@
     <string name="menu_clear_history">Clear Search History</string>
     <string name="menu_export_backup">Export Collection Backup</string>
     <string name="menu_import_backup">Import Collection Backup</string>
+    <string name="menu_offline_library">Offline Library Explorer</string>
     <string name="btn_ai_summary">AI Summary</string>
     <string name="btn_today_in_history">On This Day in History</string>
 
