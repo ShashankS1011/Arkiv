@@ -398,6 +398,35 @@ class MainActivity : AppCompatActivity() {
             performSearch()
         }
 
+        binding.cardCatBooks.setOnClickListener {
+            selectedMediatype = "texts"
+            binding.chipGroupFilter.check(R.id.chipTexts)
+            binding.etSearch.setText("library")
+            performSearch()
+        }
+        binding.cardCatMovies.setOnClickListener {
+            selectedMediatype = "movies"
+            binding.chipGroupFilter.check(R.id.chipMovies)
+            binding.etSearch.setText("films")
+            performSearch()
+        }
+        binding.cardCatAudio.setOnClickListener {
+            selectedMediatype = "audio"
+            binding.chipGroupFilter.check(R.id.chipAudio)
+            binding.etSearch.setText("music")
+            performSearch()
+        }
+        binding.cardCatSoftware.setOnClickListener {
+            selectedMediatype = "software"
+            binding.chipGroupFilter.check(R.id.chipSoftware)
+            binding.etSearch.setText("games")
+            performSearch()
+        }
+        binding.btnExploreFeatured.setOnClickListener {
+            binding.etSearch.setText("NASA Apollo")
+            performSearch()
+        }
+
         // Wayback Quick Suggestions
         binding.chipWaybackGoogle.setOnClickListener {
             binding.etWaybackUrl.setText("google.com")
@@ -472,6 +501,7 @@ class MainActivity : AppCompatActivity() {
     private fun showFavoritesList(filterQuery: String? = null) {
         val allFavorites = favoritesManager.getFavorites()
         binding.pbSearchLoading.visibility = View.GONE
+        binding.layoutIdleDiscovery.visibility = View.GONE
 
         val query = filterQuery?.trim()?.lowercase(Locale.US) ?: ""
         val filtered = if (query.isNotBlank()) {
@@ -594,14 +624,15 @@ class MainActivity : AppCompatActivity() {
         binding.swipeRefresh.isRefreshing = false
         when (state) {
             is SearchUiState.Idle -> {
+                binding.layoutIdleDiscovery.visibility = View.VISIBLE
                 binding.pbSearchLoading.visibility = View.GONE
                 binding.btnRetrySearch.visibility = View.GONE
-                binding.tvSearchStatus.visibility = View.VISIBLE
-                binding.tvSearchStatus.text = getString(R.string.search_status_prompt)
+                binding.tvSearchStatus.visibility = View.GONE
                 binding.rvSearchResults.visibility = View.GONE
                 binding.tvResultsCount.visibility = View.GONE
             }
             is SearchUiState.Loading -> {
+                binding.layoutIdleDiscovery.visibility = View.GONE
                 binding.pbSearchLoading.visibility = View.VISIBLE
                 binding.btnRetrySearch.visibility = View.GONE
                 binding.tvSearchStatus.visibility = View.GONE
@@ -609,6 +640,7 @@ class MainActivity : AppCompatActivity() {
                 binding.tvResultsCount.visibility = View.GONE
             }
             is SearchUiState.Success -> {
+                binding.layoutIdleDiscovery.visibility = View.GONE
                 binding.pbSearchLoading.visibility = View.GONE
                 binding.btnRetrySearch.visibility = View.GONE
                 if (state.items.isEmpty()) {
@@ -625,6 +657,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             is SearchUiState.Error -> {
+                binding.layoutIdleDiscovery.visibility = View.GONE
                 binding.pbSearchLoading.visibility = View.GONE
                 binding.btnRetrySearch.visibility = View.VISIBLE
                 binding.tvSearchStatus.visibility = View.VISIBLE
