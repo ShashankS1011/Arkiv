@@ -1,10 +1,26 @@
 # Arkiv - Internet Archive Explorer
 
+[![Download Latest Release](https://img.shields.io/github/v/release/ShashankS1011/Arkiv?style=for-the-badge&logo=github&color=006B76&label=Latest%20Release)](https://github.com/ShashankS1011/Arkiv/releases/latest)
+[![Download APK](https://img.shields.io/badge/Download_APK-v1.1.0-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/ShashankS1011/Arkiv/releases/latest/download/app-debug.apk)
+
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0%2B-7F52FF.svg?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![Platform](https://img.shields.io/badge/Platform-Android_7.0%2B_(API_24--37)-3DDC84.svg?logo=android&logoColor=white)](https://developer.android.com/)
 [![Architecture](https://img.shields.io/badge/Architecture-MVVM_--_Repository-006B76.svg?logo=android&logoColor=white)](https://developer.android.com/topic/architecture)
 [![CI Build](https://github.com/ShashankS1011/Arkiv/actions/workflows/android-ci.yml/badge.svg)](https://github.com/ShashankS1011/Arkiv/actions/workflows/android-ci.yml)
+
+---
+
+## 📥 Download & Releases
+
+Get the latest version of Arkiv for Android:
+
+[<img src="https://img.shields.io/badge/Download_Latest_APK-v1.1.0-3DDC84?style=for-the-badge&logo=android&logoColor=white" height="42"/>](https://github.com/ShashankS1011/Arkiv/releases/latest/download/app-debug.apk)
+
+* **Direct Download**: [Download Arkiv v1.1.0 APK](https://github.com/ShashankS1011/Arkiv/releases/latest/download/app-debug.apk)
+* **All Releases**: [Browse Release History](https://github.com/ShashankS1011/Arkiv/releases)
+
+---
 
 **Arkiv** is a production-grade, open-source Android application built with Kotlin and Material Design 3. It serves as an intuitive portal to search, explore, inspect, stream, and download millions of free digitized items from the [Internet Archive](https://archive.org/) (`archive.org`), as well as audit web history via the **Wayback Machine**.
 
