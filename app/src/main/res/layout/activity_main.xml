@@ -690,12 +690,21 @@
                     android:orientation="horizontal">
 
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnOpenWaybackUrl"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:id="@+id/btnPreviewWaybackInApp"
+                        style="@style/Widget.Material3.Button"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="@string/wayback_btn_open"
+                        android:text="@string/wayback_btn_preview_in_app"
+                        app:icon="@drawable/ic_search" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnOpenWaybackUrl"
+                        style="?attr/materialIconButtonOutlinedStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:contentDescription="@string/wayback_btn_open"
                         app:icon="@drawable/ic_open_in_new" />
 
                     <com.google.android.material.button.MaterialButton
@@ -703,7 +712,7 @@
                         style="?attr/materialIconButtonOutlinedStyle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginStart="4dp"
                         android:contentDescription="@string/cd_share"
                         app:icon="@drawable/ic_share" />
 

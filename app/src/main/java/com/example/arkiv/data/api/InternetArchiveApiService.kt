@@ -22,7 +22,7 @@ interface InternetArchiveApiService {
     suspend fun search(
         @Query("q") query: String,
         @Query("fl[]") fields: List<String> = listOf(
-            "identifier", "title", "creator", "mediatype", "year", "date", "downloads", "description", "collection"
+            "identifier", "title", "creator", "mediatype", "year", "date", "downloads", "collection"
         ),
         @Query("rows") rows: Int = 50,
         @Query("page") page: Int = 1,

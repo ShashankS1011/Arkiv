@@ -696,17 +696,22 @@ class MainActivity : AppCompatActivity() {
                     binding.tvWaybackStatus.setTextColor(statusColor)
                     binding.tvWaybackStatus.text = getString(R.string.wayback_snapshot_available, snapshot.status ?: "200")
                     binding.tvWaybackTimestamp.text = getString(R.string.wayback_timestamp, formattedTime)
+                    binding.btnPreviewWaybackInApp.setOnClickListener {
+                        showInAppWebViewDialog(snapshotUrl, "Web Snapshot Preview")
+                    }
                     binding.btnOpenWaybackUrl.setOnClickListener {
                         openInBrowser(snapshotUrl)
                     }
                     binding.btnShareWaybackUrl.setOnClickListener {
                         shareUrl("Wayback Machine Snapshot", snapshotUrl)
                     }
+                    binding.btnPreviewWaybackInApp.isEnabled = true
                     binding.btnOpenWaybackUrl.isEnabled = true
                     binding.btnShareWaybackUrl.isEnabled = true
                 } else {
                     binding.tvWaybackStatus.text = getString(R.string.wayback_snapshot_unavailable)
                     binding.tvWaybackTimestamp.text = ""
+                    binding.btnPreviewWaybackInApp.isEnabled = false
                     binding.btnOpenWaybackUrl.isEnabled = false
                     binding.btnShareWaybackUrl.isEnabled = false
                 }
@@ -716,10 +721,42 @@ class MainActivity : AppCompatActivity() {
                 binding.cardWaybackResult.visibility = View.VISIBLE
                 binding.tvWaybackStatus.text = getString(R.string.wayback_error_prefix, state.message)
                 binding.tvWaybackTimestamp.text = ""
+                binding.btnPreviewWaybackInApp.isEnabled = false
                 binding.btnOpenWaybackUrl.isEnabled = false
                 binding.btnShareWaybackUrl.isEnabled = false
             }
         }
+    }
+
+    @android.annotation.SuppressLint("SetJavaScriptEnabled")
+    private fun showInAppWebViewDialog(url: String, title: String) {
+        val dialog = BottomSheetDialog(this)
+        val webView = android.webkit.WebView(this).apply {
+            layoutParams = android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                1600
+            )
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.useWideViewPort = true
+            settings.loadWithOverviewMode = true
+            webViewClient = android.webkit.WebViewClient()
+            loadUrl(url)
+        }
+        val container = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(24, 24, 24, 24)
+            val header = android.widget.TextView(this@MainActivity).apply {
+                text = title
+                setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleMedium)
+                setTypeface(null, android.graphics.Typeface.BOLD)
+                setPadding(16, 16, 16, 16)
+            }
+            addView(header)
+            addView(webView)
+        }
+        dialog.setContentView(container)
+        dialog.show()
     }
 
     private fun showItemDetailDialog(doc: ArchiveItemDoc) {

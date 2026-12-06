@@ -41,7 +41,8 @@
     <string name="wayback_snapshot_available">Snapshot Available! (HTTP %1$s)</string>
     <string name="wayback_snapshot_unavailable">No archived snapshot available for this URL.</string>
     <string name="wayback_timestamp">Archived Date: %1$s</string>
-    <string name="wayback_btn_open">Open Web Snapshot</string>
+    <string name="wayback_btn_open">Open External Browser</string>
+    <string name="wayback_btn_preview_in_app">In-App Preview</string>
     <string name="wayback_error_prefix">Wayback Error: %1$s</string>
 
     <!-- Item Details & Files -->
